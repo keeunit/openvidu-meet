@@ -16,8 +16,10 @@ import { LayoutAdditionalElementsDirective } from '../../../directives/template/
 import { keepMosaicOrder, sameIdentityOrder, swapInPlace } from '../../../models/layout/smart-layout.model';
 import { ParticipantModel, ParticipantStream } from '../../../models/participant.model';
 import { SmartLayoutService } from '../../../services/layout/smart-layout.service';
+import { ParticipantVolumeService } from '../../../services/participant/participant-volume.service';
 import { ParticipantService } from '../../../services/participant/participant.service';
-import { Track } from '../../../services/livekit';
+import { SpatialAudioService } from '../../../services/spatial-audio/spatial-audio.service';
+import { RemoteAudioTrack, Track } from '../../../services/livekit';
 import { HiddenCameraPause } from '../../../services/livekit/hidden-camera-pause';
 import { HiddenParticipantsIndicatorComponent } from '../../hidden-participants-indicator/hidden-participants-indicator.component';
 import { BaseLayoutComponent } from '../base-layout.component';
@@ -26,6 +28,8 @@ interface PersistentAudioEntry {
 	element: HTMLAudioElement;
 	track: Track;
 	mounted: boolean;
+	/** Key of the stream in SpatialAudioService. */
+	spatialKey: string;
 }
 
 @Component({
@@ -36,6 +40,8 @@ interface PersistentAudioEntry {
 export class SmartLayoutComponent implements OnDestroy {
 	readonly layoutService = inject(SmartLayoutService);
 	private readonly participantService = inject(ParticipantService);
+	private readonly volumeService = inject(ParticipantVolumeService);
+	private readonly spatialAudio = inject(SpatialAudioService);
 
 	/** `*ovLayoutAdditionalElements` directives projected from the parent. */
 	readonly projectedAdditionalElements = contentChildren(LayoutAdditionalElementsDirective);
@@ -188,6 +194,8 @@ export class SmartLayoutComponent implements OnDestroy {
 		allRemotes.forEach((p) => p.streams());
 		// Track the container so we re-run once viewChild resolves and can mount queued elements.
 		const container = this.audioContainer()?.nativeElement ?? null;
+		// Re-apply playback volumes when the local user changes one.
+		this.volumeService.volumes();
 
 		untracked(() => this.manageAudioTracks(allRemotes, container));
 	});
@@ -216,7 +224,13 @@ export class SmartLayoutComponent implements OnDestroy {
 		untracked(() => this.hiddenCameraPause.pauseOnly(hidden));
 	});
 
+	constructor() {
+		// comeet: head tracking for spatial audio runs while a meeting is on screen.
+		this.spatialAudio.setInMeeting(true);
+	}
+
 	ngOnDestroy(): void {
+		this.spatialAudio.setInMeeting(false);
 		this.cleanupAudioElements(new Set());
 		this.hiddenCameraPause.release();
 		this.layoutService.setRailHiddenParticipants(undefined);
@@ -243,7 +257,12 @@ export class SmartLayoutComponent implements OnDestroy {
 					element.setAttribute('data-participant', participant.identity);
 					element.setAttribute('data-source', stream.source);
 					track.attach(element);
-					entry = { element, track, mounted: false };
+					entry = {
+						element,
+						track,
+						mounted: false,
+						spatialKey: SpatialAudioService.key(participant.identity, stream.isScreenStream)
+					};
 					this.audioElements.set(key, entry);
 				} else if (entry.track !== track) {
 					// Track re-publish under the same participant+source: swap the underlying
@@ -258,7 +277,16 @@ export class SmartLayoutComponent implements OnDestroy {
 					entry.mounted = true;
 				}
 
-				entry.element.muted = stream.isMutedForcibly;
+				// Local mute and the per-participant volume both act on the track's playback gain (the
+				// element itself stays muted: with webAudioMix, audio is played through Web Audio, where
+				// SpatialAudioService also places the voice if spatial audio is on).
+				const volume = stream.isMutedForcibly ? 0 : this.volumeService.volumeOf(participant.identity);
+
+				if (track instanceof RemoteAudioTrack) {
+					this.spatialAudio.play(entry.spatialKey, track, volume);
+				} else {
+					entry.element.muted = stream.isMutedForcibly;
+				}
 			}
 		}
 
@@ -271,6 +299,7 @@ export class SmartLayoutComponent implements OnDestroy {
 				entry.track.detach(entry.element);
 				entry.element.remove();
 				this.audioElements.delete(key);
+				this.spatialAudio.release(entry.spatialKey);
 			}
 		}
 	}

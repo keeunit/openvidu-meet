@@ -17,10 +17,14 @@ import {
 	ExternalE2EEKeyProvider,
 	Room,
 	RoomEvent,
-	RoomOptions
+	RoomOptions,
+	Track
 } from '../livekit';
+import type { LocalAudioTrack } from '../livekit';
 import { LivekitSdkService } from '../livekit/livekit-sdk.service';
 import { PlatformService } from '../platform/platform.service';
+import { SpatialAudioService } from '../spatial-audio/spatial-audio.service';
+import { AudioTrackProcessorService } from '../track-processor/audio-track-processor.service';
 
 /**
  * Owns the live meeting connection end to end: the LiveKit Room lifecycle (create / connect /
@@ -35,6 +39,8 @@ export class MeetingLiveKitService {
 	private readonly assets = inject(AssetsService);
 	private readonly httpService = inject(HttpService);
 	private readonly platformService = inject(PlatformService);
+	private readonly audioTrackProcessorService = inject(AudioTrackProcessorService);
+	private readonly spatialAudioService = inject(SpatialAudioService);
 
 	private room: Room | undefined = undefined;
 	private keyProvider: ExternalE2EEKeyProvider | undefined;
@@ -128,7 +134,11 @@ export class MeetingLiveKitService {
 			// phone is the capture layer for every tile, however small.
 			adaptiveStream: this.platformService.isPhysicalMobileDevice() ? { pixelDensity: 1 } : true,
 			dynacast: true,
-			audioCaptureDefaults: { ...MICROPHONE_CAPTURE_DEFAULTS },
+			// comeet: the browser's own noise suppression only while DeepFilterNet (AudioTrackProcessorService) is off.
+			audioCaptureDefaults: {
+				...MICROPHONE_CAPTURE_DEFAULTS,
+				...this.audioTrackProcessorService.browserNoiseConstraints
+			},
 			videoCaptureDefaults: { ...CAMERA_CAPTURE_DEFAULTS },
 			publishDefaults: {
 				// MicActivityService monitors a clone of the capture track to power the
@@ -137,7 +147,11 @@ export class MeetingLiveKitService {
 				// getUserMedia on every unmute — latency, a Bluetooth profile switch and a fresh
 				// MediaStreamTrack that re-clones the monitor — for no privacy gain.
 				stopMicTrackOnMute: false
-			}
+			},
+			// comeet: remote audio plays through Web Audio, so each participant's local volume
+			// (ParticipantVolumeService) can also boost quiet speakers above 100%, and voices can be
+			// spatialised (SpatialAudioService, whose nodes must share this AudioContext).
+			webAudioMix: { audioContext: this.spatialAudioService.audioContext }
 		};
 
 		// Configure E2EE if key is provided and keyProvider exists
@@ -146,6 +160,12 @@ export class MeetingLiveKitService {
 		}
 
 		this.room = this.livekitSdkService.createRoom(roomOptions);
+		// comeet: noise suppression on every published microphone track, also the ones LiveKit creates itself.
+		this.room.on(RoomEvent.LocalTrackPublished, (publication) => {
+			if (publication.source === Track.Source.Microphone && publication.audioTrack) {
+				void this.audioTrackProcessorService.applyToAudioTrack(publication.audioTrack as LocalAudioTrack);
+			}
+		});
 		this.trackConnectionState(this.room);
 		this.log.d('Room initialized successfully');
 	}

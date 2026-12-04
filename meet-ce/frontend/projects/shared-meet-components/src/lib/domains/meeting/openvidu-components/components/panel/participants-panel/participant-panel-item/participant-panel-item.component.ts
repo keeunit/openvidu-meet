@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ParticipantPanelParticipantBadgeDirective } from '../../../../directives/template/internals.directive';
 import { ParticipantPanelItemElementsDirective } from '../../../../directives/template/openvidu-components-angular.directive';
@@ -14,6 +15,7 @@ import { REACTION_NAME_KEYS } from '../../../../models/reaction.model';
 import { TranslatePipe } from '../../../../pipes/translate.pipe';
 import { MeetingUiConfigService } from '../../../../services/config/meeting-ui-config.service';
 import { ParticipantService } from '../../../../services/participant/participant.service';
+import { ParticipantVolumeService } from '../../../../services/participant/participant-volume.service';
 import { TemplateRegistryService } from '../../../../services/template/template-registry.service';
 import { ConnectionQualityIndicatorComponent } from '../../../connection-quality-indicator/connection-quality-indicator.component';
 import { ParticipantAvatarComponent } from '../../../participant-avatar/participant-avatar.component';
@@ -100,6 +102,7 @@ const MEDIA_CONTROLS: MediaControlDescriptor[] = [
 		MatButtonModule,
 		MatDividerModule,
 		MatIconModule,
+		MatSliderModule,
 		MatMenuModule,
 		MatTooltipModule,
 		TranslatePipe,
@@ -154,6 +157,38 @@ export class ParticipantPanelItemComponent {
 	readonly participantBadgeTemplate = computed(() => this.externalParticipantBadge()?.template);
 	readonly isLocalParticipant = computed(() => this.participantInput()?.isLocal || false);
 	readonly participantDisplayName = computed(() => this.participantInput()?.name || '');
+
+	private readonly volumeService = inject(ParticipantVolumeService);
+	/** comeet: local playback volume of this (remote) participant, see {@link ParticipantVolumeService}. */
+	// The sliders work in whole percent: a fractional value would be snapped to the default step of 1
+	// when a slider is created before its step is applied.
+	readonly maxPercent = ParticipantVolumeService.MAX * 100;
+	readonly stepPercent = ParticipantVolumeService.STEP * 100;
+	readonly volume = computed(() => {
+		const identity = this.participantInput()?.identity;
+		return identity ? (this.volumeService.volumes()[identity] ?? 1) : 1;
+	});
+	readonly volumePercent = computed(() => Math.round(this.volume() * 100));
+	readonly volumeIcon = computed(() => {
+		const v = this.volume();
+		return v === 0 ? 'volume_off' : v < 1 ? 'volume_down' : 'volume_up';
+	});
+
+	formatPercent(percent: number): string {
+		return `${Math.round(percent)}%`;
+	}
+
+	setVolumePercent(percent: number | string) {
+		const identity = this.participantInput()?.identity;
+
+		if (identity) this.volumeService.setVolume(identity, Number(percent) / 100);
+	}
+
+	resetVolume() {
+		const identity = this.participantInput()?.identity;
+
+		if (identity) this.volumeService.resetVolume(identity);
+	}
 	readonly hasExternalElements = computed(() => !!this.participantPanelItemElementsTemplate());
 
 	/** Silencing a remote participant is a private preference, so it never applies to yourself. */

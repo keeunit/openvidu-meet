@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
 import { MAX_CHAT_MESSAGE_LENGTH } from '../../models/chat.model';
 import { DataTopic } from '../../models/data-topic.model';
 import { ParticipantLeftEvent, ParticipantLeftReason } from '../../models/participant.model';
+import { ReactionSignalPayload } from '../../models/comeet-reaction.model';
 import {
 	ConnectionQuality,
 	DataPacket_Kind,
@@ -32,6 +33,7 @@ import { MeetingUiConfigService } from '../config/meeting-ui-config.service';
 import { StreamLayoutStateService } from '../layout/stream-layout-state.service';
 import { MeetingLiveKitService } from '../meeting-livekit/meeting-livekit.service';
 import { ParticipantService } from '../participant/participant.service';
+import { ReactionService } from '../reaction/reaction.service';
 import { RecordingService } from '../recording/recording.service';
 import { MeetingTranslateService } from '../translate/meeting-translate.service';
 import { DialogService } from '../../../../../shared/services/dialog.service';
@@ -58,6 +60,7 @@ export class MeetingEventsService {
 	private readonly dialogService = inject(DialogService);
 	private readonly broadcastState = inject(BroadcastStateService);
 	private readonly chatService = inject(ChatService);
+	private readonly reactionService = inject(ReactionService);
 	private readonly libService = inject(MeetingUiConfigService);
 	private readonly loggerSrv = inject(LoggerService);
 	private readonly meetingLiveKitService = inject(MeetingLiveKitService);
@@ -99,6 +102,7 @@ export class MeetingEventsService {
 		this.subscribeToParticipantAttributesChanged(room);
 		this.subscribeToDataMessage(room);
 		this.subscribeToChat(room);
+		this.subscribeToReactions(room);
 		this.subscribeToReconnection(room, callbacks);
 		this.subscribeToConnectionQualityChanged(room);
 	}
@@ -264,13 +268,7 @@ export class MeetingEventsService {
 	 * unwind time the flag may not be raised yet; by the time the microtask runs it always is.
 	 */
 	private dockLocalCameraVideoWhenAlone() {
-		queueMicrotask(() => {
-			if (this.reconnectInProgress) return;
-
-			if (this.participantService.remoteParticipants().length === 0) {
-				this.streamLayoutService.dockLocalCameraVideo(this.participantService.localParticipant());
-			}
-		});
+		// comeet: the own camera keeps floating when the last other person leaves, so it is never docked here.
 	}
 
 	private subscribeToDataMessage(room: Room) {
@@ -343,6 +341,28 @@ export class MeetingEventsService {
 				this.chatService.addRemoteMessage(message, participant.name || participant.identity || 'Unknown');
 			} catch (err) {
 				this.log.e('Unhandled error processing chat message', err);
+			}
+		});
+	}
+
+	/** comeet: emoji reactions travel as small text streams, like chat. */
+	private subscribeToReactions(room: Room) {
+		room.registerTextStreamHandler(DataTopic.REACTION, async (reader, { identity }) => {
+			const participant = this.participantService.getRemoteParticipantByIdentity(identity);
+
+			if (!participant) return;
+
+			try {
+				const payload = safeJsonParse(await reader.readAll());
+
+				if (payload) {
+					this.reactionService.receive(
+						payload as ReactionSignalPayload,
+						participant.name || participant.identity || ''
+					);
+				}
+			} catch (err) {
+				this.log.e('Unhandled error processing reaction', err);
 			}
 		});
 	}

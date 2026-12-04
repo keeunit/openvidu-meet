@@ -1,0 +1,32 @@
+@use '../selector-shared' as controls;
+
+:host {
+	display: inline-block;
+
+	.spatial-audio-selector-button {
+		height: 36px;
+		padding: 0 8px 0 12px;
+		border: 1px solid var(--ov-border-color);
+		border-radius: var(--ov-surface-radius);
+		background: transparent;
+		color: var(--ov-text-surface-color);
+		font-size: 14px;
+
+		&:focus-visible {
+			@include controls.focus-ring();
+		}
+
+		.spatial-audio-name {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+		}
+
+		.expand-icon {
+			@include controls.icon();
+			margin: 0;
+		}
+	}
+}
+
+@include controls.menu('spatial-audio-menu');

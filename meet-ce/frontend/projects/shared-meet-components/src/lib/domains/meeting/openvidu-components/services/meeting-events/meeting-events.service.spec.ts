@@ -374,13 +374,14 @@ describe('MeetingEventsService (reconnection view state)', () => {
 		service.bindRoom(doubles.room, callbacks);
 	});
 
-	it('docks the local floating video when the last remote participant genuinely leaves', async () => {
+	// comeet: the own camera keeps floating when the last remote participant leaves.
+	it('keeps the local video floating when the last remote participant genuinely leaves', async () => {
 		remotes = [{} as ParticipantModel];
 
 		emit(RoomEvent.ParticipantDisconnected, remoteParticipant('PA_bob'));
 		await flushMicrotasks();
 
-		expect(streamLayoutService.dockLocalCameraVideo).toHaveBeenCalledTimes(1);
+		expect(streamLayoutService.dockLocalCameraVideo).not.toHaveBeenCalled();
 	});
 
 	it('does not dock during the full-reconnect unwind, where Reconnecting fires after the leaves', async () => {
@@ -421,7 +422,7 @@ describe('MeetingEventsService (reconnection view state)', () => {
 		expect(streamLayoutService.dockLocalCameraVideo).not.toHaveBeenCalled();
 	});
 
-	it('docks after Reconnected when nobody came back from the reconnect', async () => {
+	it('keeps the local video floating after Reconnected when nobody came back from the reconnect', async () => {
 		remotes = [{} as ParticipantModel];
 
 		emit(RoomEvent.SignalReconnecting);
@@ -430,10 +431,10 @@ describe('MeetingEventsService (reconnection view state)', () => {
 		emit(RoomEvent.Reconnected);
 		await flushMicrotasks();
 
-		expect(streamLayoutService.dockLocalCameraVideo).toHaveBeenCalledTimes(1);
+		expect(streamLayoutService.dockLocalCameraVideo).not.toHaveBeenCalled();
 	});
 
-	it('docks a genuine last leave once the reconnect has completed', async () => {
+	it('keeps the local video floating on a genuine last leave once the reconnect has completed', async () => {
 		remotes = [{} as ParticipantModel];
 
 		emit(RoomEvent.ParticipantDisconnected, remoteParticipant('PA_bob'));
@@ -447,7 +448,7 @@ describe('MeetingEventsService (reconnection view state)', () => {
 		emit(RoomEvent.ParticipantDisconnected, remoteParticipant('PA_bob'));
 		await flushMicrotasks();
 
-		expect(streamLayoutService.dockLocalCameraVideo).toHaveBeenCalledTimes(1);
+		expect(streamLayoutService.dockLocalCameraVideo).not.toHaveBeenCalled();
 	});
 
 	it('auto-floats the local video when the first remote participant joins', () => {

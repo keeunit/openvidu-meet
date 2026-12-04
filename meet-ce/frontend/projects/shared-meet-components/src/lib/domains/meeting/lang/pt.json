@@ -23,7 +23,9 @@
 		"BROADCAST_STARTED_TITLE": "Esta reunião está ao vivo",
 		"BROADCAST_STARTED_MESSAGE": "Seu áudio, seu vídeo e tudo o que você compartilhar estão sendo transmitidos para fora desta reunião.",
 		"BROADCAST_STOPPED_TITLE": "Transmissão ao vivo encerrada",
-		"BROADCAST_STOPPED_MESSAGE": "Nada mais está sendo transmitido."
+		"BROADCAST_STOPPED_MESSAGE": "Nada mais está sendo transmitido.",
+		"RECORDING": "gravando",
+		"RECORDING_NOTICE": "Todas as reuniões do comeet são gravadas e acessíveis apenas aos participantes"
 	},
 	"MEDIA_SETUP": {
 		"JOIN": "Entrar na reunião",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "Atividades",
 		"PANELS": "Painéis",
 		"NO_TRACKS_PUBLISHED": "Partilhe áudio ou vídeo para começar a gravar.",
-		"VIEW_RECORDINGS": "Ver gravações"
+		"VIEW_RECORDINGS": "Ver gravações",
+		"REACTIONS": "Enviar uma reação"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "Mudo",
@@ -113,7 +116,9 @@
 				"GOOD": "Boa",
 				"POOR": "Fraca",
 				"LOST": "Perdida"
-			}
+			},
+			"VOLUME": "Volume (só para você)",
+			"RESET_VOLUME": "Redefinir para 100%"
 		},
 		"SETTINGS": {
 			"TITLE": "Definições",
@@ -137,7 +142,38 @@
 			"LANGUAGE": "Idioma",
 			"THEME": "Tema",
 			"THEME_LIGHT": "Claro",
-			"THEME_DARK": "Escuro"
+			"THEME_DARK": "Escuro",
+			"SPATIAL_AUDIO": "Áudio espacial",
+			"SPATIAL_AUDIO_OFF": "Desligado",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "HRTF TH Köln (KU100)",
+			"SPATIAL_AUDIO_HINT": "Cada voz vem de onde a pessoa está na tela, vista a 60 cm de um monitor de 30\": como se estivesse atrás dele, no seu escritório. Use fones de ouvido.",
+			"SPATIAL_AUDIO_SPREAD": "Amplitude",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× é fisicamente exato (poucos graus entre vizinhos); mais torna as direções mais marcadas.",
+			"HEAD_TRACKING": "Rastreamento da cabeça",
+			"HEAD_TRACKING_HINT": "Segue sua cabeça com a câmera, para que as vozes fiquem no lugar quando você a vira. O vídeo é analisado apenas no seu navegador.",
+			"HEAD_TRACKING_ACTIVE": "Ativo",
+			"HEAD_TRACKING_STARTING": "Iniciando câmera…",
+			"SPATIAL_AUDIO_DEBUG": "Mostrar ângulos de áudio (depuração)",
+			"SPATIAL_AUDIO_DEBUG_HINT": "Mostra em cada vídeo o ângulo de onde vem a voz: a direção do bloco (vezes a amplitude) menos o giro da sua cabeça.",
+			"HOLD_MUSIC": "Música de espera",
+			"HOLD_MUSIC_HINT": "Toca música suave enquanto você espera os outros entrarem. Para quando a primeira pessoa entra.",
+			"NOISE_SUPPRESSION": "Supressão de ruído",
+			"NOISE_SUPPRESSION_HINT": "Filtra ruídos de fundo do seu microfone, como digitação, ventiladores ou trânsito, usando IA no seu navegador.",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "Não disponível neste navegador.",
+			"NOISE_SUPPRESSION_STRENGTH": "Intensidade",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "Mais baixa mantém a voz mais natural, mais alta remove mais ruído.",
+			"NOISE_SUPPRESSION_MAX": "Máx",
+			"MIC_TEST": "Testar o microfone",
+			"MIC_TEST_HINT": "Grave-se e ouça como os outros o ouvem.",
+			"MIC_TEST_RECORD": "Gravar",
+			"MIC_TEST_STOP": "Parar",
+			"MIC_TEST_RECORDING": "A gravar… Clique em Parar para ouvir.",
+			"MIC_TEST_NO_MIC": "Ative o microfone para o testar.",
+			"MIC_TEST_UNSUPPORTED": "A gravação não está disponível neste navegador.",
+			"HEAD_TRACKING_SEARCHING": "Procurando seu rosto…",
+			"HEAD_TRACKING_ERROR": "Câmera indisponível",
+			"SPATIAL_AUDIO_DOCS": "Documentação"
 		},
 		"BACKGROUND": {
 			"TITLE": "Efeitos de fundo",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "Comece a colaborar",
-		"SUBTITLE": "Partilhe esta ligação para trazer outras pessoas para a reunião"
+		"SUBTITLE": "Partilhe esta ligação para trazer outras pessoas para a reunião",
+		"ALONE_TITLE": "Ainda não há ninguém aqui"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "À espera que outras pessoas entrem",

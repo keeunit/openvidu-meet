@@ -20,6 +20,8 @@ export type {
 import { LayoutCalculator } from './layout-calculator.model';
 import { elementHeight, elementWidth, readStyle, readStyleNumber, writeStyles } from './layout-dom.util';
 import { ExtendedLayoutOptions, LAYOUT_CONSTANTS, LayoutClass, OpenViduLayoutOptions } from './layout-types.model';
+import type { LayoutBox } from './layout-types.model';
+import { calculateSpatialLayout } from './spatial-layout.model';
 
 /**
  * OpenViduLayout orchestrates layout calculation and rendering.
@@ -95,17 +97,39 @@ export class OpenViduLayout {
 		const selector = `:scope > *:not(.${LayoutClass.IGNORED_ELEMENT}):not(.${LayoutClass.FLOATING_ELEMENT})`;
 		const children = Array.from(this.layoutContainer.querySelectorAll<HTMLElement>(selector));
 		const isBig = children.map((child) => child.classList.contains(this.opts.bigClass));
+
+		if (this.opts.spatial) {
+			const spatialBoxes = calculateSpatialLayout(
+				containerWidth,
+				containerHeight,
+				children.map((child, index) => ({
+					isLocalCamera: child.classList.contains('local_participant'),
+					isScreen: child.classList.contains('OV_screen'),
+					isPinned: isBig[index],
+					ratio: 1 / this.videoRatio(child)
+				}))
+			);
+			this.renderBoxes(children, spatialBoxes, 0);
+			this.opts.onSpatialLayout?.(children, spatialBoxes);
+			return;
+		}
+
 		const { boxes } = this.calculator.calculateLayout(
 			extendedOpts,
 			isBig,
 			this.videoRatio(children[isBig.indexOf(true)])
 		);
-		const margin = containerWidth * LAYOUT_CONSTANTS.ELEMENT_MARGIN;
+		this.renderBoxes(children, boxes, containerWidth * LAYOUT_CONSTANTS.ELEMENT_MARGIN);
+	}
 
+	private renderBoxes(children: HTMLElement[], boxes: LayoutBox[], margin: number): void {
 		// Whole pixels: WebKit blends the edge of a video whose box starts or ends mid-pixel. Rounding
 		// each edge, not each size, keeps neighbouring tiles sharing the same gap.
 		children.forEach((child, index) => {
 			const box = boxes[index];
+
+			if (!box) return;
+
 			const left = Math.round(box.left + margin);
 			const top = Math.round(box.top + margin);
 			const right = Math.round(box.left + box.width - margin);

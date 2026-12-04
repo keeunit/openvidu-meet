@@ -13,6 +13,7 @@ import type {
 } from '../livekit';
 import { AudioPresets, MediaDeviceFailure, Track } from '../livekit';
 import { LivekitSdkService } from '../livekit/livekit-sdk.service';
+import { AudioTrackProcessorService } from '../track-processor/audio-track-processor.service';
 import { VideoTrackProcessorService } from '../track-processor/video-track-processor.service';
 import { LoggerService } from '../../../../../shared/services/logger.service';
 import { NotificationService } from '../../../../../shared/services/notification.service';
@@ -43,6 +44,7 @@ export class LocalMediaService {
 	private readonly deviceService = inject(DeviceService);
 	private readonly livekitSdkService = inject(LivekitSdkService);
 	private readonly videoTrackProcessorService = inject(VideoTrackProcessorService);
+	private readonly audioTrackProcessorService = inject(AudioTrackProcessorService);
 	private readonly notificationService = inject(NotificationService);
 	private readonly log = inject(LoggerService).get('LocalMediaService');
 
@@ -217,7 +219,7 @@ export class LocalMediaService {
 	private restart(track: LocalTrack, deviceId: string): Promise<void> {
 		return track.kind === Track.Kind.Video
 			? (track as LocalVideoTrack).restartTrack(cameraCaptureOptions(deviceId))
-			: (track as LocalAudioTrack).restartTrack(microphoneCaptureOptions(deviceId));
+			: (track as LocalAudioTrack).restartTrack(this.microphoneOptions(deviceId));
 	}
 
 	/** Opens the given kinds, keeping whatever the browser handed over: the prejoin says what did not open. */
@@ -248,10 +250,15 @@ export class LocalMediaService {
 		await this.adopt(tracks, [device.kind], entry);
 	}
 
+	/** comeet: the browser's own noise suppression only while DeepFilterNet (AudioTrackProcessorService) is off. */
+	private microphoneOptions(deviceId?: string) {
+		return { ...microphoneCaptureOptions(deviceId), ...this.audioTrackProcessorService.browserNoiseConstraints };
+	}
+
 	private captureOptions(video: boolean, audio: boolean): CreateLocalTracksOptions {
 		return {
 			video: video && cameraCaptureOptions(this.deviceService.cameraSelected()?.device),
-			audio: audio && microphoneCaptureOptions(this.deviceService.microphoneSelected()?.device)
+			audio: audio && this.microphoneOptions(this.deviceService.microphoneSelected()?.device)
 		};
 	}
 
@@ -273,6 +280,7 @@ export class LocalMediaService {
 				await this.videoTrackProcessorService.applyToVideoTrack(track as LocalVideoTrack);
 				this.camera.attach(track as LocalVideoTrack);
 			} else {
+				await this.audioTrackProcessorService.applyToAudioTrack(track as LocalAudioTrack);
 				this.microphone.attach(track as LocalAudioTrack);
 			}
 		}

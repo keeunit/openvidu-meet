@@ -158,6 +158,7 @@ $side-panel-width: 380px;
 }
 
 .sidenav-main {
+	position: relative;
 	height: 100%;
 	overflow: hidden;
 	min-height: -webkit-fill-available;
@@ -168,6 +169,10 @@ $side-panel-width: 380px;
 	height: inherit;
 	width: auto;
 	margin: 0 var(--ov-layout-side-gap);
+	// comeet: a thin strip at the top for the recording indicator, so it never covers a tile's name. A margin,
+	// not a padding: the layout engine sizes itself from the container's box and ignores its padding.
+	margin-top: 22px;
+	height: calc(100% - 22px);
 }
 
 .mat-drawer-container {
@@ -238,4 +243,31 @@ $side-panel-width: 380px;
 
 ::ng-deep .mat-drawer {
 	background-color: transparent !important;
+}
+
+// comeet: small "recording" badge in the top-left corner of the meeting (every meeting is recorded)
+.recording-indicator {
+	position: absolute;
+	top: 4px;
+	left: 8px;
+	z-index: 1001; // above the video tiles, like the reactions
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 6px 1px 5px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.55);
+	color: #fff;
+	font-size: 10px;
+	line-height: 14px;
+	letter-spacing: 0.02em;
+	cursor: default;
+	user-select: none;
+
+	.dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #e53935;
+	}
 }

@@ -23,7 +23,9 @@
 		"BROADCAST_STARTED_TITLE": "このミーティングはライブ配信中です",
 		"BROADCAST_STARTED_MESSAGE": "あなたの音声、映像、共有した内容がこのミーティングの外へ配信されています。",
 		"BROADCAST_STOPPED_TITLE": "ライブ配信が終了しました",
-		"BROADCAST_STOPPED_MESSAGE": "配信は終了しました。"
+		"BROADCAST_STOPPED_MESSAGE": "配信は終了しました。",
+		"RECORDING": "録画中",
+		"RECORDING_NOTICE": "comeet のすべての会議は録画され、参加者のみがアクセスできます"
 	},
 	"MEDIA_SETUP": {
 		"JOIN": "会議に参加する",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "アクティビティ",
 		"PANELS": "パネル",
 		"NO_TRACKS_PUBLISHED": "録音を開始するには、音声または動画を共有してください。",
-		"VIEW_RECORDINGS": "録画を表示"
+		"VIEW_RECORDINGS": "録画を表示",
+		"REACTIONS": "リアクションを送る"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "サウンドをミュートする",
@@ -113,7 +116,9 @@
 				"GOOD": "良好",
 				"POOR": "不良",
 				"LOST": "失われた"
-			}
+			},
+			"VOLUME": "音量（自分だけ）",
+			"RESET_VOLUME": "100% に戻す"
 		},
 		"SETTINGS": {
 			"TITLE": "設定",
@@ -137,7 +142,38 @@
 			"LANGUAGE": "言語",
 			"THEME": "テーマ",
 			"THEME_LIGHT": "ライト",
-			"THEME_DARK": "ダーク"
+			"THEME_DARK": "ダーク",
+			"SPATIAL_AUDIO": "空間オーディオ",
+			"SPATIAL_AUDIO_OFF": "オフ",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "TH Köln HRTF（KU100）",
+			"SPATIAL_AUDIO_HINT": "各参加者の声は、30インチモニターの60 cm手前から見た画面上の位置から聞こえます。オフィスで画面の向こうに座っているかのようです。ヘッドホンを使用してください。",
+			"SPATIAL_AUDIO_SPREAD": "広がり",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× は物理的に正確です（隣同士は数度の差）。大きくすると方向がはっきりします。",
+			"HEAD_TRACKING": "ヘッドトラッキング",
+			"HEAD_TRACKING_HINT": "カメラで頭の向きを追跡し、頭を回しても声の位置が保たれます。映像はブラウザー内でのみ解析されます。",
+			"HEAD_TRACKING_ACTIVE": "追跡中",
+			"HEAD_TRACKING_STARTING": "カメラを起動しています…",
+			"SPATIAL_AUDIO_DEBUG": "音声の角度を表示（デバッグ）",
+			"SPATIAL_AUDIO_DEBUG_HINT": "各映像に声が聞こえる角度を表示します：タイルの方向（×広がり）から頭の回転を引いた値です。",
+			"HOLD_MUSIC": "保留音",
+			"HOLD_MUSIC_HINT": "他の参加者を待つ間、静かな音楽を再生します。最初の人が参加すると止まります。",
+			"NOISE_SUPPRESSION": "ノイズ抑制",
+			"NOISE_SUPPRESSION_HINT": "ブラウザ内の AI で、タイピング音やファンの音、車の音などの背景ノイズをマイクから取り除きます。",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "このブラウザでは利用できません。",
+			"NOISE_SUPPRESSION_STRENGTH": "強さ",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "弱いほど声が自然に、強いほどノイズをより多く除去します。",
+			"NOISE_SUPPRESSION_MAX": "最大",
+			"MIC_TEST": "マイクをテスト",
+			"MIC_TEST_HINT": "録音して、ほかの参加者にどう聞こえるかを確認します。",
+			"MIC_TEST_RECORD": "録音",
+			"MIC_TEST_STOP": "停止",
+			"MIC_TEST_RECORDING": "録音中… 停止をクリックすると再生できます。",
+			"MIC_TEST_NO_MIC": "テストするにはマイクをオンにしてください。",
+			"MIC_TEST_UNSUPPORTED": "このブラウザーでは録音できません。",
+			"HEAD_TRACKING_SEARCHING": "顔を探しています…",
+			"HEAD_TRACKING_ERROR": "カメラを利用できません",
+			"SPATIAL_AUDIO_DOCS": "ドキュメント"
 		},
 		"BACKGROUND": {
 			"TITLE": "背景効果",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "コラボレーションを始めましょう",
-		"SUBTITLE": "このリンクを共有して他の人を会議に招待しましょう"
+		"SUBTITLE": "このリンクを共有して他の人を会議に招待しましょう",
+		"ALONE_TITLE": "まだ誰もいません"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "他の参加者を待っています",

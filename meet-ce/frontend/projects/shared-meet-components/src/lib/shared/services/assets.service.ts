@@ -64,6 +64,13 @@ export class AssetsService {
 		return this.resolve('assets/sounds/meeting-ending-soon.mp3');
 	}
 
+	// ── Reactions ───────────────────────────────────────────────────────────
+
+	/** comeet: image or sound file of a meeting reaction (see REACTIONS). */
+	reactionAsset(file: string): string {
+		return this.resolve(`assets/reactions/${file}`);
+	}
+
 	// ── Workers ───────────────────────────────────────────────────────────────
 
 	/** LiveKit client E2EE worker module. */

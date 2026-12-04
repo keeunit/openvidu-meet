@@ -258,6 +258,56 @@
 			transition: none;
 		}
 	}
+
+	// comeet: local playback volume (only affects what this user hears). A row under the participant's,
+	// aligned with the name (avatar 40px + 12px margin + the row's 10px padding).
+	.participant-volume {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin: -14px 8px 0 62px;
+		min-width: 0;
+		height: 32px;
+		color: var(--ov-text-secondary-color);
+
+		.volume-icon {
+			font-size: 16px;
+			width: 16px;
+			height: 16px;
+			flex-shrink: 0;
+		}
+
+		.volume-slider {
+			flex: 1;
+			min-width: 80px;
+			margin: 0 6px;
+			--mat-slider-active-track-height: 3px;
+			--mat-slider-inactive-track-height: 3px;
+			--mat-slider-handle-height: 12px;
+			--mat-slider-handle-width: 12px;
+		}
+
+		.volume-value {
+			border: 0;
+			background: none;
+			padding: 0 2px;
+			min-width: 38px;
+			font: inherit;
+			font-size: 11px;
+			font-variant-numeric: tabular-nums;
+			text-align: right;
+			color: inherit;
+			cursor: pointer;
+
+			&:disabled {
+				cursor: default;
+			}
+		}
+
+		&.changed {
+			color: var(--ov-primary-color, #1976d2);
+		}
+	}
 }
 
 // The row menu is rendered in an overlay, outside this component's DOM.

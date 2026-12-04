@@ -23,7 +23,9 @@
 		"BROADCAST_STARTED_TITLE": "Dieses Meeting ist live",
 		"BROADCAST_STARTED_MESSAGE": "Ihr Audio, Ihr Video und alles, was Sie teilen, werden außerhalb dieses Meetings übertragen.",
 		"BROADCAST_STOPPED_TITLE": "Live-Übertragung beendet",
-		"BROADCAST_STOPPED_MESSAGE": "Es wird nichts mehr übertragen."
+		"BROADCAST_STOPPED_MESSAGE": "Es wird nichts mehr übertragen.",
+		"RECORDING": "Aufnahme",
+		"RECORDING_NOTICE": "Alle comeet-Meetings werden aufgezeichnet und sind nur für Teilnehmende zugänglich"
 	},
 	"MEDIA_SETUP": {
 		"JOIN": "Meeting beitreten",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "Aktivitäten",
 		"PANELS": "Panels",
 		"NO_TRACKS_PUBLISHED": "Teile Audio oder Video, um mit der Aufnahme zu beginnen.",
-		"VIEW_RECORDINGS": "Aufnahmen anzeigen"
+		"VIEW_RECORDINGS": "Aufnahmen anzeigen",
+		"REACTIONS": "Reaktion senden"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "Ton stummschalten",
@@ -113,7 +116,9 @@
 				"GOOD": "Gut",
 				"POOR": "Schlecht",
 				"LOST": "Verloren"
-			}
+			},
+			"VOLUME": "Lautstärke (nur für dich)",
+			"RESET_VOLUME": "Auf 100 % zurücksetzen"
 		},
 		"SETTINGS": {
 			"TITLE": "Einstellungen",
@@ -137,7 +142,38 @@
 			"LANGUAGE": "Sprache",
 			"THEME": "Thema",
 			"THEME_LIGHT": "Hell",
-			"THEME_DARK": "Dunkel"
+			"THEME_DARK": "Dunkel",
+			"SPATIAL_AUDIO": "Räumlicher Klang",
+			"SPATIAL_AUDIO_OFF": "Aus",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "TH Köln HRTF (KU100)",
+			"SPATIAL_AUDIO_HINT": "Jede Stimme kommt von dort, wo die Person auf Ihrem Bildschirm ist, gesehen aus 60 cm vor einem 30\"-Monitor: als säße sie dahinter in Ihrem Büro. Verwenden Sie Kopfhörer.",
+			"SPATIAL_AUDIO_SPREAD": "Verstärkung",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× ist physikalisch korrekt (wenige Grad zwischen Nachbarn); mehr macht die Richtungen deutlicher.",
+			"HEAD_TRACKING": "Head-Tracking",
+			"HEAD_TRACKING_HINT": "Folgt Ihrem Kopf über die Kamera, damit die Stimmen an ihrem Platz bleiben, wenn Sie ihn drehen. Das Video wird nur in Ihrem Browser ausgewertet.",
+			"HEAD_TRACKING_ACTIVE": "Aktiv",
+			"HEAD_TRACKING_STARTING": "Kamera wird gestartet…",
+			"SPATIAL_AUDIO_DEBUG": "Audiowinkel anzeigen (Debug)",
+			"SPATIAL_AUDIO_DEBUG_HINT": "Zeigt auf jedem Video, aus welchem Winkel die Stimme kommt: Richtung der Kachel (mal Verstärkung) minus Drehung Ihres Kopfes.",
+			"HOLD_MUSIC": "Wartemusik",
+			"HOLD_MUSIC_HINT": "Spielt leise Musik, während Sie darauf warten, dass andere beitreten. Sie stoppt, sobald die erste Person beitritt.",
+			"NOISE_SUPPRESSION": "Rauschunterdrückung",
+			"NOISE_SUPPRESSION_HINT": "Filtert Hintergrundgeräusche wie Tippen, Lüfter oder Verkehr aus Ihrem Mikrofon – mit KI direkt in Ihrem Browser.",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "In diesem Browser nicht verfügbar.",
+			"NOISE_SUPPRESSION_STRENGTH": "Stärke",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "Niedriger klingt Ihre Stimme natürlicher, höher entfernt mehr Geräusche.",
+			"NOISE_SUPPRESSION_MAX": "Max",
+			"MIC_TEST": "Mikrofon testen",
+			"MIC_TEST_HINT": "Nimm dich auf und hör dir an, wie die anderen dich hören.",
+			"MIC_TEST_RECORD": "Aufnehmen",
+			"MIC_TEST_STOP": "Stopp",
+			"MIC_TEST_RECORDING": "Aufnahme läuft … Klicke auf Stopp, um sie anzuhören.",
+			"MIC_TEST_NO_MIC": "Schalte dein Mikrofon ein, um es zu testen.",
+			"MIC_TEST_UNSUPPORTED": "Aufnehmen ist in diesem Browser nicht möglich.",
+			"HEAD_TRACKING_SEARCHING": "Suche Ihr Gesicht…",
+			"HEAD_TRACKING_ERROR": "Kamera nicht verfügbar",
+			"SPATIAL_AUDIO_DOCS": "Dokumentation"
 		},
 		"BACKGROUND": {
 			"TITLE": "Hintergrund-Effekte",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "Zusammenarbeit starten",
-		"SUBTITLE": "Teilen Sie diesen Link, um andere ins Meeting zu holen"
+		"SUBTITLE": "Teilen Sie diesen Link, um andere ins Meeting zu holen",
+		"ALONE_TITLE": "Noch niemand da"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "Warten auf andere Teilnehmer",

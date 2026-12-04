@@ -23,7 +23,9 @@
 		"BROADCAST_STARTED_TITLE": "本次会议正在直播",
 		"BROADCAST_STARTED_MESSAGE": "您的音频、视频以及您分享的内容正在被推流到会议之外。",
 		"BROADCAST_STOPPED_TITLE": "直播已结束",
-		"BROADCAST_STOPPED_MESSAGE": "已停止推流。"
+		"BROADCAST_STOPPED_MESSAGE": "已停止推流。",
+		"RECORDING": "录制中",
+		"RECORDING_NOTICE": "所有 comeet 会议都会被录制，且仅参与者可以访问"
 	},
 	"MEDIA_SETUP": {
 		"JOIN": "加入会议",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "活动",
 		"PANELS": "面板",
 		"NO_TRACKS_PUBLISHED": "请分享音频或视频以开始录制。",
-		"VIEW_RECORDINGS": "查看录像"
+		"VIEW_RECORDINGS": "查看录像",
+		"REACTIONS": "发送表情回应"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "静音",
@@ -113,7 +116,9 @@
 				"GOOD": "良好",
 				"POOR": "较差",
 				"LOST": "丢失"
-			}
+			},
+			"VOLUME": "音量（仅对你生效）",
+			"RESET_VOLUME": "重置为 100%"
 		},
 		"SETTINGS": {
 			"TITLE": "设置",
@@ -137,7 +142,38 @@
 			"LANGUAGE": "语",
 			"THEME": "主题",
 			"THEME_LIGHT": "浅色",
-			"THEME_DARK": "深色"
+			"THEME_DARK": "深色",
+			"SPATIAL_AUDIO": "空间音频",
+			"SPATIAL_AUDIO_OFF": "关闭",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "TH Köln HRTF（KU100）",
+			"SPATIAL_AUDIO_HINT": "每个声音都来自该人在屏幕上的位置，按距离 30 英寸显示器 60 厘米的视角计算：就像他们坐在你办公室的屏幕后面。请使用耳机。",
+			"SPATIAL_AUDIO_SPREAD": "扩展",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× 为物理真实（相邻者之间仅相差几度）；更大的值使方向更明显。",
+			"HEAD_TRACKING": "头部追踪",
+			"HEAD_TRACKING_HINT": "通过摄像头跟随你的头部，转头时声音保持在原位。视频仅在你的浏览器中分析。",
+			"HEAD_TRACKING_ACTIVE": "追踪中",
+			"HEAD_TRACKING_STARTING": "正在启动摄像头…",
+			"SPATIAL_AUDIO_DEBUG": "显示音频角度（调试）",
+			"SPATIAL_AUDIO_DEBUG_HINT": "在每个视频上显示其声音的来源角度：画面方向（乘以扩展）减去你头部的转动。",
+			"HOLD_MUSIC": "等待音乐",
+			"HOLD_MUSIC_HINT": "在等待他人加入时播放轻柔的音乐。第一个人加入时停止。",
+			"NOISE_SUPPRESSION": "降噪",
+			"NOISE_SUPPRESSION_HINT": "使用浏览器中的 AI 过滤麦克风中的背景噪音，例如打字声、风扇声或交通噪音。",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "此浏览器不支持。",
+			"NOISE_SUPPRESSION_STRENGTH": "强度",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "较低时声音更自然，较高时去除更多噪音。",
+			"NOISE_SUPPRESSION_MAX": "最大",
+			"MIC_TEST": "测试麦克风",
+			"MIC_TEST_HINT": "录下你的声音，听听其他人听到的效果。",
+			"MIC_TEST_RECORD": "录音",
+			"MIC_TEST_STOP": "停止",
+			"MIC_TEST_RECORDING": "正在录音… 点击停止即可收听。",
+			"MIC_TEST_NO_MIC": "请打开麦克风后再测试。",
+			"MIC_TEST_UNSUPPORTED": "此浏览器不支持录音。",
+			"HEAD_TRACKING_SEARCHING": "正在寻找你的脸…",
+			"HEAD_TRACKING_ERROR": "摄像头不可用",
+			"SPATIAL_AUDIO_DOCS": "文档"
 		},
 		"BACKGROUND": {
 			"TITLE": "背景效果",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "开始协作",
-		"SUBTITLE": "分享此链接，邀请他人加入会议"
+		"SUBTITLE": "分享此链接，邀请他人加入会议",
+		"ALONE_TITLE": "还没有人"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "正在等待其他人加入",

@@ -21,6 +21,7 @@ import {
 	LocalVideoTrack,
 	MediaDeviceFailure,
 	Participant,
+	RemoteAudioTrack,
 	RemoteParticipant,
 	RemoteTrack,
 	RemoteTrackPublication,
@@ -34,6 +35,7 @@ import {
 
 import type {
 	AudioCaptureOptions,
+	AudioProcessorOptions,
 	CreateLocalTracksOptions,
 	E2EEOptions,
 	KeyProviderOptions,
@@ -41,6 +43,7 @@ import type {
 	ScreenShareCaptureOptions,
 	SendTextOptions,
 	TextStreamReader,
+	TrackProcessor,
 	TrackPublishOptions,
 	VideoCaptureOptions
 } from 'livekit-client';
@@ -74,6 +77,7 @@ export class LivekitSdkService {
 
 export {
 	AudioCaptureOptions,
+	AudioProcessorOptions,
 	AudioPresets,
 	ConnectionError,
 	ConnectionErrorReason,
@@ -97,6 +101,7 @@ export {
 	LocalVideoTrack,
 	MediaDeviceFailure,
 	Participant,
+	RemoteAudioTrack,
 	RemoteParticipant,
 	RemoteTrack,
 	RemoteTrackPublication,
@@ -109,6 +114,7 @@ export {
 	TextStreamReader,
 	Track,
 	TrackEvent,
+	TrackProcessor,
 	TrackPublication,
 	TrackPublishOptions,
 	VideoCaptureOptions,

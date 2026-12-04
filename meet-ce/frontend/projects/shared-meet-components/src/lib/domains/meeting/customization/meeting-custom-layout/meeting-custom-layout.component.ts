@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RuntimeConfigService } from '../../../../shared/services/runtime-config.service';
-import { ShareRoomAccessLinkComponent } from '../../components/share-room-access-link/share-room-access-link.component';
-import { OpenViduComponentsUiModule, PanelService, PanelType } from '../../openvidu-components';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { HoldMusicService, OpenViduComponentsUiModule, PanelService, PanelType } from '../../openvidu-components';
 import { SmartLayoutComponent } from '../../openvidu-components/components/layout/smart-layout/smart-layout.component';
 import { RoomAccessLinkService } from '../../services/room-access-link.service';
 import { MeetingCaptionsService } from '../../services/meeting-captions.service';
@@ -11,7 +11,7 @@ import { MeetingCaptionsComponent } from '../meeting-captions/meeting-captions.c
 
 @Component({
 	selector: 'ov-meeting-custom-layout',
-	imports: [OpenViduComponentsUiModule, SmartLayoutComponent, ShareRoomAccessLinkComponent, MeetingCaptionsComponent],
+	imports: [MatSlideToggleModule, OpenViduComponentsUiModule, SmartLayoutComponent, MeetingCaptionsComponent],
 	templateUrl: './meeting-custom-layout.component.html',
 	styleUrl: './meeting-custom-layout.component.scss'
 })
@@ -21,6 +21,7 @@ export class MeetingCustomLayoutComponent {
 	protected roomAccessLinkService = inject(RoomAccessLinkService);
 	protected captionsService = inject(MeetingCaptionsService);
 	protected panelService = inject(PanelService);
+	protected holdMusic = inject(HoldMusicService);
 	private readonly runtimeConfigService = inject(RuntimeConfigService);
 
 	lkRoom = this.meetingStateService.lkRoom;

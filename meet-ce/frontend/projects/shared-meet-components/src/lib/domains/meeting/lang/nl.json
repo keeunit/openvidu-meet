@@ -23,7 +23,9 @@
 		"BROADCAST_STARTED_TITLE": "Deze vergadering is live",
 		"BROADCAST_STARTED_MESSAGE": "Uw audio, uw video en alles wat u deelt worden buiten deze vergadering uitgezonden.",
 		"BROADCAST_STOPPED_TITLE": "Live-uitzending beëindigd",
-		"BROADCAST_STOPPED_MESSAGE": "Er wordt niets meer uitgezonden."
+		"BROADCAST_STOPPED_MESSAGE": "Er wordt niets meer uitgezonden.",
+		"RECORDING": "opname",
+		"RECORDING_NOTICE": "Alle comeet-vergaderingen worden opgenomen en zijn alleen toegankelijk voor deelnemers"
 	},
 	"MEDIA_SETUP": {
 		"JOIN": "Deelnemen aan meeting",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "Activiteiten",
 		"PANELS": "Panelen",
 		"NO_TRACKS_PUBLISHED": "Deel audio of video om met opnemen te beginnen.",
-		"VIEW_RECORDINGS": "Opnames bekijken"
+		"VIEW_RECORDINGS": "Opnames bekijken",
+		"REACTIONS": "Reactie sturen"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "Geluid dempen",
@@ -113,7 +116,9 @@
 				"GOOD": "Goed",
 				"POOR": "Slecht",
 				"LOST": "Verloren"
-			}
+			},
+			"VOLUME": "Volume (alleen voor jou)",
+			"RESET_VOLUME": "Terugzetten naar 100%"
 		},
 		"SETTINGS": {
 			"TITLE": "Instellingen",
@@ -137,7 +142,38 @@
 			"LANGUAGE": "Taal",
 			"THEME": "Thema",
 			"THEME_LIGHT": "Licht",
-			"THEME_DARK": "Donker"
+			"THEME_DARK": "Donker",
+			"SPATIAL_AUDIO": "Ruimtelijk geluid",
+			"SPATIAL_AUDIO_OFF": "Uit",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "TH Köln HRTF (KU100)",
+			"SPATIAL_AUDIO_HINT": "Elke stem komt van waar de persoon op je scherm staat, gezien vanaf 60 cm voor een 30\"-monitor: alsof die erachter in je kantoor zit. Gebruik een koptelefoon.",
+			"SPATIAL_AUDIO_SPREAD": "Spreiding",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× is natuurkundig juist (een paar graden tussen buren); meer maakt de richtingen duidelijker.",
+			"HEAD_TRACKING": "Hoofdtracking",
+			"HEAD_TRACKING_HINT": "Volgt je hoofd met de camera, zodat de stemmen op hun plek blijven als je het draait. De video wordt alleen in je browser geanalyseerd.",
+			"HEAD_TRACKING_ACTIVE": "Actief",
+			"HEAD_TRACKING_STARTING": "Camera starten…",
+			"SPATIAL_AUDIO_DEBUG": "Audiohoeken tonen (debug)",
+			"SPATIAL_AUDIO_DEBUG_HINT": "Toont op elke video uit welke hoek de stem komt: de richting van de tegel (maal de spreiding) min de draaiing van je hoofd.",
+			"HOLD_MUSIC": "Wachtmuziek",
+			"HOLD_MUSIC_HINT": "Speelt rustige muziek terwijl je wacht tot anderen binnenkomen. Stopt zodra de eerste persoon binnenkomt.",
+			"NOISE_SUPPRESSION": "Ruisonderdrukking",
+			"NOISE_SUPPRESSION_HINT": "Filtert achtergrondgeluid zoals typen, ventilatoren of verkeer uit je microfoon, met AI in je browser.",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "Niet beschikbaar in deze browser.",
+			"NOISE_SUPPRESSION_STRENGTH": "Sterkte",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "Lager houdt je stem natuurlijker, hoger verwijdert meer geluid.",
+			"NOISE_SUPPRESSION_MAX": "Max",
+			"MIC_TEST": "Microfoon testen",
+			"MIC_TEST_HINT": "Neem jezelf op en luister hoe de anderen je horen.",
+			"MIC_TEST_RECORD": "Opnemen",
+			"MIC_TEST_STOP": "Stop",
+			"MIC_TEST_RECORDING": "Bezig met opnemen… Klik op Stop om het te beluisteren.",
+			"MIC_TEST_NO_MIC": "Zet je microfoon aan om hem te testen.",
+			"MIC_TEST_UNSUPPORTED": "Opnemen is niet beschikbaar in deze browser.",
+			"HEAD_TRACKING_SEARCHING": "Gezicht zoeken…",
+			"HEAD_TRACKING_ERROR": "Camera niet beschikbaar",
+			"SPATIAL_AUDIO_DOCS": "Documentatie"
 		},
 		"BACKGROUND": {
 			"TITLE": "Achtergrondeffecten",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "Begin met samenwerken",
-		"SUBTITLE": "Deel deze link om anderen aan de meeting te laten deelnemen"
+		"SUBTITLE": "Deel deze link om anderen aan de meeting te laten deelnemen",
+		"ALONE_TITLE": "Er is nog niemand"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "Wachten tot anderen deelnemen",

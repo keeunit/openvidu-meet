@@ -95,7 +95,9 @@
 					[id]="'participant-menu-btn-' + _participant.sid"
 					[matMenuTriggerFor]="participantMenu"
 					[matTooltip]="'PANEL.PARTICIPANTS.MORE_ACTIONS' | translate"
-					[attr.aria-label]="('PANEL.PARTICIPANTS.MORE_ACTIONS' | translate) + ': ' + participantDisplayName()"
+					[attr.aria-label]="
+						('PANEL.PARTICIPANTS.MORE_ACTIONS' | translate) + ': ' + participantDisplayName()
+					"
 				>
 					<mat-icon class="material-symbols-outlined" fontIcon="more_vert" />
 				</button>
@@ -141,4 +143,38 @@
 			}
 		}
 	</div>
+
+	<!-- comeet: local playback volume for this participant (only affects what you hear) -->
+	@if (!isLocalParticipant() && !_participant.hasEncryptionError) {
+		<div class="participant-volume" [class.changed]="volume() !== 1">
+			<mat-icon class="volume-icon" [fontIcon]="volumeIcon()" aria-hidden="true" />
+			<mat-slider
+				class="volume-slider"
+				[min]="0"
+				[max]="maxPercent"
+				[step]="stepPercent"
+				[displayWith]="formatPercent"
+				discrete
+				[matTooltip]="'PANEL.PARTICIPANTS.VOLUME' | translate"
+			>
+				<input
+					matSliderThumb
+					[id]="'volume-slider-' + _participant.sid"
+					[value]="volumePercent()"
+					(input)="setVolumePercent($any($event.target).value)"
+					[attr.aria-label]="('PANEL.PARTICIPANTS.VOLUME' | translate) + ' ' + participantDisplayName()"
+				/>
+			</mat-slider>
+			<button
+				type="button"
+				class="volume-value"
+				[id]="'volume-reset-btn-' + _participant.sid"
+				(click)="resetVolume()"
+				[disabled]="volume() === 1"
+				[matTooltip]="'PANEL.PARTICIPANTS.RESET_VOLUME' | translate"
+			>
+				{{ formatPercent(volumePercent()) }}
+			</button>
+		</div>
+	}
 }

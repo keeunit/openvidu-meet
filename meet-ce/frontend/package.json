@@ -33,6 +33,7 @@
 		"@angular/platform-browser-dynamic": "22.3.0",
 		"@angular/router": "22.3.0",
 		"@livekit/track-processors": "0.8.3",
+		"@mediapipe/tasks-vision": "0.10.14",
 		"@openvidu-meet/shared-components": "workspace:*",
 		"@openvidu-meet/typings": "workspace:*",
 		"jwt-decode": "4.0.0",

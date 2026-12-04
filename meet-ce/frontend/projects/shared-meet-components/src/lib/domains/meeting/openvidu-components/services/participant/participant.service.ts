@@ -113,8 +113,9 @@ export class ParticipantService {
 			this.addRemoteParticipant(p);
 		});
 
-		// Auto-float on entry too, unless the user has explicitly docked their tile before.
-		if (this._remoteParticipants().length > 0 && this.meetStorageService.getLocalTileFloating() !== false) {
+		// comeet: the own camera always floats (bottom-right, above everything), alone or not, unless the
+		// user has explicitly docked their tile before.
+		if (this.meetStorageService.getLocalTileFloating() !== false) {
 			this.streamLayoutService.floatLocalCameraVideo(this._localParticipant());
 		}
 	}

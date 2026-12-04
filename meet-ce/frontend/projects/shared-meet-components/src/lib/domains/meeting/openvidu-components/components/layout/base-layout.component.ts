@@ -125,7 +125,9 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 
 	private readonly ASPECT_RATIO = 218 / 123;
 	private readonly MIN_RESIZE_WIDTH = 160;
-	private readonly MIN_CORNER_MARGIN = 0;
+	/** comeet: width of the own floating tile until the user resizes it (matches .OV_floating in the SCSS). */
+	private readonly FLOAT_WIDTH = 240;
+	private readonly MIN_CORNER_MARGIN = 5;
 	/** Gap kept between the floating tile and the right edge of the layout. */
 	private readonly RIGHT_EDGE_MARGIN = 5;
 	/** Duration of the grid-slot → bottom-right glide when the local tile starts floating. */
@@ -145,6 +147,15 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 	private wasLocalFloating = false;
 	private lastLayoutWidth = 0;
 	private lastLayoutHeight = 0;
+	/**
+	 * comeet: the floating tile is `position: fixed` (it can be dragged anywhere on screen, over the toolbar
+	 * too), so drag positions are viewport coordinates. These are the layout's right and bottom edges on
+	 * screen at the last resize, to keep a tile parked against them there.
+	 */
+	private lastLayoutRight = 0;
+	private lastLayoutBottom = 0;
+	/** comeet: the user moved or resized the floating tile, so the initial placement leaves it alone. */
+	private floatingTileMoved = false;
 	/**
 	 * True while the just-floated tile is gliding to the bottom-right corner (see
 	 * {@link glideFloatingTileToBottomRight}) and until the final snap. Rects read during this
@@ -224,6 +235,7 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 		} else if (!this.wasLocalFloating && isLocalFloating) {
 			// Just became floating: move to the bottom-right corner to avoid overlapping the main layout.
 			this.floatPlacementSettling = true;
+			this.floatingTileMoved = false;
 			// FLIP glide: capture the tile's grid rect now — effects run before the template applies
 			// the .OV_floating class, so this is the pre-float geometry — then place the tile at the
 			// corner and glide only the CDK transform (compositor-driven; see glideFloatingTile...).
@@ -256,8 +268,27 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 		const rect = container.getBoundingClientRect();
 		this.lastLayoutWidth = rect.width;
 		this.lastLayoutHeight = rect.height;
+		this.lastLayoutRight = rect.right;
+		this.lastLayoutBottom = rect.bottom;
 		this.listenToLayoutDomChanges(container);
 		this.listenToResizeLayout(container);
+		// comeet: the own tile may already float before this view exists (it always floats); place it once the
+		// layout has its size (the meeting fades in on join), unless the user moved it in the meantime.
+		requestAnimationFrame(() => this.placeInitialFloatingTile());
+
+		for (const ms of [150, 500, 1200]) {
+			this.initialPlacementTimeouts.push(setTimeout(() => this.placeInitialFloatingTile(), ms));
+		}
+	}
+
+	private readonly initialPlacementTimeouts: ReturnType<typeof setTimeout>[] = [];
+
+	private placeInitialFloatingTile(): void {
+		if (this.floatingTileMoved || this.floatPlacementSettling) return;
+
+		const drag = this.getFloatingLocalDrag();
+		(drag?.element.nativeElement as HTMLElement | undefined)?.style.setProperty('transition', 'none');
+		this.moveStreamToBottomRight(drag);
 	}
 
 	ngOnDestroy(): void {
@@ -266,6 +297,7 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 		clearTimeout(this.resizeTimeout);
 		clearTimeout(this.mutationTimeout);
 		clearTimeout(this.floatPlacementTimeout);
+		this.initialPlacementTimeouts.forEach(clearTimeout);
 		document.removeEventListener('pointermove', this.boundResizeMove);
 		document.removeEventListener('pointerup', this.boundResizeEnd);
 		this.layoutService.clear();
@@ -286,6 +318,7 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 	onDragReleased(event: CdkDragRelease): void {
 		if (!this.isLocalFloating()) return;
 
+		this.floatingTileMoved = true;
 		// Sync signal with the actual post-drag transform so CD never resets it.
 		this.setDragPosition(this.getActualDragPosition(event.source.element.nativeElement), event.source);
 	}
@@ -300,6 +333,7 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 		if (!this.resizingDrag) return;
 
 		this.isResizing = true;
+		this.floatingTileMoved = true;
 		this.resizeDirection = direction;
 		this.resizeStartClientX = event.clientX;
 		this.resizeStartWidth = this.resizingDrag.element.nativeElement.getBoundingClientRect().width;
@@ -398,6 +432,9 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 
 				this.lastLayoutWidth = parentWidth;
 				this.lastLayoutHeight = parentHeight;
+				const { right, bottom } = container.getBoundingClientRect();
+				this.lastLayoutRight = right;
+				this.lastLayoutBottom = bottom;
 			}, 100);
 		});
 
@@ -454,18 +491,25 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 	 * and the previous layout size. A containment pass then covers any residual overflow.
 	 */
 	private repositionFloatingStream(
-		parentWidth: number,
-		parentHeight: number,
+		_parentWidth: number,
+		_parentHeight: number,
 		drag = this.getFloatingLocalDrag()
 	): void {
 		if (!drag) return;
 
+		// comeet: viewport coordinates (the tile is position: fixed). A tile parked against the layout's right
+		// or bottom edge follows that edge (window resize, panel open/close); elsewhere it stays put.
+		const container = this.layoutContainer()?.element?.nativeElement as HTMLElement | undefined;
+
+		if (!container) return;
+
 		const { width, height } = drag.element.nativeElement.getBoundingClientRect();
+		const area = container.getBoundingClientRect();
 		const prev = this.currentDragPosition();
-		const prevRangeX = this.lastLayoutWidth - width;
-		const prevRangeY = this.lastLayoutHeight - height;
-		const x = prevRangeX > 0 ? (prev.x / prevRangeX) * Math.max(parentWidth - width, 0) : prev.x;
-		const y = prevRangeY > 0 ? (prev.y / prevRangeY) * Math.max(parentHeight - height, 0) : prev.y;
+		const atRight = prev.x + width >= this.lastLayoutRight - this.RIGHT_EDGE_MARGIN - 10;
+		const atBottom = prev.y + height >= this.lastLayoutBottom - this.MIN_CORNER_MARGIN - 10;
+		const x = atRight ? area.right - width - this.RIGHT_EDGE_MARGIN : prev.x;
+		const y = atBottom ? area.bottom - height - this.MIN_CORNER_MARGIN : prev.y;
 
 		this.setDragPosition({ x, y }, drag);
 		this.containStreamWithinDragBoundary(drag);
@@ -482,12 +526,9 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 
 		if (!drag || !el) return;
 
-		const boundary = el.closest('#layout-container') ?? this.layoutContainer()?.element?.nativeElement;
-
-		if (!boundary) return;
-
+		// comeet: the tile is position: fixed and may sit anywhere on screen, so the boundary is the viewport.
 		const tile = el.getBoundingClientRect();
-		const bounds = boundary.getBoundingClientRect();
+		const bounds = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
 		// Right/bottom corrections first, left/top last, so a tile larger than the boundary keeps
 		// its top-left corner (where the drag surface and controls live) reachable.
 		const dx = Math.max(bounds.left - tile.left, Math.min(0, bounds.right - tile.right));
@@ -550,13 +591,17 @@ export class BaseLayoutComponent implements OnDestroy, AfterViewInit {
 		// Use the known minimum floating size (CSS constants) rather than reading the DOM:
 		// at the moment the effect fires the .OV_floating class may not yet be painted,
 		// so getBoundingClientRect would still report the layout-driven size.
-		const { width: containerWidth, height: containerHeight } = container.getBoundingClientRect();
-		const floatingWidth = this.MIN_RESIZE_WIDTH;
-		const floatingHeight = this.MIN_RESIZE_WIDTH / this.ASPECT_RATIO;
+		// comeet: viewport coordinates (the tile is position: fixed), and 240px wide until resized.
+		const { right, bottom, width } = container.getBoundingClientRect();
+
+		if (width === 0) return;
+
+		const floatingWidth = this.FLOAT_WIDTH;
+		const floatingHeight = this.FLOAT_WIDTH / this.ASPECT_RATIO;
 		this.setDragPosition(
 			{
-				x: containerWidth - floatingWidth - this.RIGHT_EDGE_MARGIN,
-				y: containerHeight - floatingHeight - this.MIN_CORNER_MARGIN
+				x: right - floatingWidth - this.RIGHT_EDGE_MARGIN,
+				y: bottom - floatingHeight - this.MIN_CORNER_MARGIN
 			},
 			drag
 		);

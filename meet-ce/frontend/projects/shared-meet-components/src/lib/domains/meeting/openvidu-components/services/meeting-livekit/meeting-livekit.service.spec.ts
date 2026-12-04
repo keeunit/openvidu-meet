@@ -1,3 +1,4 @@
+import { AudioTrackProcessorService } from '../track-processor/audio-track-processor.service';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { MeetMeetingInfo } from '@openvidu-meet/typings';
@@ -135,7 +136,11 @@ describe('MeetingLiveKitService', () => {
 		it('captures with the shared profiles rather than the SDK defaults', () => {
 			service.init();
 
-			expect(roomOptions().audioCaptureDefaults).toEqual(MICROPHONE_CAPTURE_DEFAULTS);
+			// comeet: the browser's own noise suppression and voice isolation follow DeepFilterNet's setting.
+			expect(roomOptions().audioCaptureDefaults).toEqual({
+				...MICROPHONE_CAPTURE_DEFAULTS,
+				...TestBed.inject(AudioTrackProcessorService).browserNoiseConstraints
+			});
 			expect(roomOptions().videoCaptureDefaults).toEqual(CAMERA_CAPTURE_DEFAULTS);
 		});
 

@@ -101,6 +101,20 @@ export const migrateLegacyStorage = (local: Storage, session: Storage): void => 
 		transform: coerceWrappedToNumber
 	});
 
+	// comeet: the comeet preferences (participant volumes, spatial audio, hold music, noise suppression).
+	for (const key of [
+		'participantVolumes',
+		'spatialAudio',
+		'spatialAudioSpread',
+		'headTracking',
+		'spatialAudioDebug',
+		'holdMusic',
+		'noiseSuppression',
+		'noiseSuppressionStrength'
+	]) {
+		moveKey(local, `ovComponents-${key}`, `${PREFIX}${key}`, { onlyIfAbsent: true });
+	}
+
 	// participantName was persisted raw and cross-visit; its real semantics is "last used name".
 	moveKey(local, `${PREFIX}participantName`, `${PREFIX}lastParticipantName`, {
 		transform: (raw) => JSON.stringify({ item: raw })

@@ -1,6 +1,7 @@
 import { Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MeetingReactionsService } from '../../../services/meeting-reactions.service';
 import { AvatarView, DEFAULT_AVATAR_VIEW } from '../../models/avatar-view.model';
@@ -11,6 +12,8 @@ import { MeetingUiConfigService } from '../../services/config/meeting-ui-config.
 import { SmartLayoutService } from '../../services/layout/smart-layout.service';
 import { StreamLayoutStateService } from '../../services/layout/stream-layout-state.service';
 import { ParticipantService } from '../../services/participant/participant.service';
+import { ParticipantVolumeService } from '../../services/participant/participant-volume.service';
+import { SpatialAudioService } from '../../services/spatial-audio/spatial-audio.service';
 import { AudioWaveComponent } from '../audio-wave/audio-wave.component';
 import { ConnectionQualityIndicatorComponent } from '../connection-quality-indicator/connection-quality-indicator.component';
 import { ReactionComponent } from '../reaction/reaction.component';
@@ -25,6 +28,7 @@ import { VideoElementComponent } from '../video-element/video-element.component'
 	imports: [
 		MatButtonModule,
 		MatIconModule,
+		MatSliderModule,
 		MatTooltipModule,
 		TranslatePipe,
 		AudioWaveComponent,
@@ -41,6 +45,75 @@ export class StreamComponent implements OnDestroy {
 	private readonly participantService = inject(ParticipantService);
 	private readonly libService = inject(MeetingUiConfigService);
 	private readonly reactionsService = inject(MeetingReactionsService);
+	private readonly volumeService = inject(ParticipantVolumeService);
+	private readonly spatialAudio = inject(SpatialAudioService);
+
+	/** comeet: debug overlay with the angle this stream's voice is played from (spatial audio debug mode). */
+	readonly spatialAngle = computed(() => {
+		const stream = this.stream();
+
+		if (!stream || stream.participant.isLocal || !this.spatialAudio.enabled() || !this.spatialAudio.debug())
+			return undefined;
+
+		return this.spatialAudio.debugAngles()[
+			SpatialAudioService.key(stream.participant.identity, stream.isScreenStream)
+		];
+	});
+
+	/** comeet: a signed angle for the debug overlay, e.g. "+12.5°". */
+	formatAngle(degrees: number): string {
+		return `${degrees > 0 ? '+' : degrees < 0 ? '−' : '±'}${Math.abs(degrees)}°`;
+	}
+
+	/** comeet: local playback volume of this participant, shared with the participants panel. */
+	// The sliders work in whole percent: a fractional value would be snapped to the default step of 1
+	// when a slider is created (e.g. the tile controls on every hover) before its step is applied.
+	readonly maxPercent = ParticipantVolumeService.MAX * 100;
+	readonly stepPercent = ParticipantVolumeService.STEP * 100;
+	readonly volume = computed(() => {
+		const identity = this.stream()?.participant?.identity;
+		return identity ? (this.volumeService.volumes()[identity] ?? 1) : 1;
+	});
+	readonly volumePercent = computed(() => Math.round(this.volume() * 100));
+
+	formatPercent(percent: number): string {
+		return `${Math.round(percent)}%`;
+	}
+
+	setVolumePercent(percent: number | string) {
+		const identity = this.stream()?.participant?.identity;
+
+		if (identity) this.volumeService.setVolume(identity, Number(percent) / 100);
+	}
+
+	resetVolume() {
+		const identity = this.stream()?.participant?.identity;
+
+		if (identity) this.volumeService.resetVolume(identity);
+	}
+
+	/** comeet: the volume slider is being dragged (see {@link holdControlsWhileDragging}). */
+	private sliderDragging = false;
+
+	/**
+	 * @ignore
+	 * comeet: keeps the controls open while the volume slider is being dragged, also when the pointer strays
+	 * off them, until the button is released.
+	 */
+	holdControlsWhileDragging() {
+		this.sliderDragging = true;
+		this.keepControlsVisible();
+
+		const release = () => {
+			document.removeEventListener('pointerup', release);
+			document.removeEventListener('pointercancel', release);
+			this.sliderDragging = false;
+			this.releaseControls();
+		};
+
+		document.addEventListener('pointerup', release);
+		document.addEventListener('pointercancel', release);
+	}
 	readonly stream = input<ParticipantStream | undefined>(undefined);
 
 	readonly showParticipantName = this.libService.displayParticipantNameSignal;
@@ -103,8 +176,8 @@ export class StreamComponent implements OnDestroy {
 
 	/** Element the native mousemove listener is currently attached to (the @if recreates it). */
 	private hoverBoundElement: HTMLElement | undefined;
-	private readonly onContainerMouseMove = (event: MouseEvent) => {
-		event.preventDefault();
+	private readonly onContainerMouseMove = () => {
+		// comeet: no preventDefault, it would cancel dragging the volume slider (a native range input) in the controls.
 		this.revealControls();
 	};
 
@@ -189,6 +262,8 @@ export class StreamComponent implements OnDestroy {
 	 * Re-arms the auto-hide timer once the pointer leaves the controls.
 	 */
 	releaseControls() {
+		if (this.sliderDragging) return;
+
 		this.isOverControls = false;
 		this.scheduleAutoHideControls();
 	}

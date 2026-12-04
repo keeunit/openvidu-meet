@@ -34,6 +34,97 @@
 					(onAudioDeviceChanged)="onAudioDeviceChanged.emit($event)"
 					(onAudioEnabledChanged)="onAudioEnabledChanged.emit($event)"
 				/>
+				@if (showMicrophoneControls()) {
+					<!-- comeet: DeepFilterNet noise suppression and microphone test -->
+					<section class="settings-section comeet-section">
+						<div class="comeet-row">
+							<mat-icon class="material-symbols-outlined">noise_control_off</mat-icon>
+							<div class="comeet-row-text">
+								<span class="settings-section-title">{{
+									'PANEL.SETTINGS.NOISE_SUPPRESSION' | translate
+								}}</span>
+								<span class="settings-hint">
+									{{
+										(noiseSuppression.isSupported()
+											? 'PANEL.SETTINGS.NOISE_SUPPRESSION_HINT'
+											: 'PANEL.SETTINGS.NOISE_SUPPRESSION_UNSUPPORTED'
+										) | translate
+									}}
+								</span>
+							</div>
+							<mat-slide-toggle
+								id="noise-suppression-toggle"
+								[checked]="noiseSuppression.enabled() && noiseSuppression.isSupported()"
+								[disabled]="!noiseSuppression.isSupported()"
+								(change)="noiseSuppression.setEnabled($event.checked)"
+								[attr.aria-label]="'PANEL.SETTINGS.NOISE_SUPPRESSION' | translate"
+							/>
+						</div>
+						@if (noiseSuppression.enabled() && noiseSuppression.isSupported()) {
+							<div class="noise-suppression-strength">
+								<div class="row">
+									<span class="label">{{
+										'PANEL.SETTINGS.NOISE_SUPPRESSION_STRENGTH' | translate
+									}}</span>
+									<mat-slider
+										class="strength-slider"
+										[min]="0"
+										[max]="noiseStrengths.length - 1"
+										[step]="1"
+									>
+										<input
+											matSliderThumb
+											id="noise-suppression-strength"
+											[value]="noiseStrengthIndex()"
+											(input)="setNoiseStrength($any($event.target).value)"
+											[attr.aria-label]="'PANEL.SETTINGS.NOISE_SUPPRESSION_STRENGTH' | translate"
+											[attr.aria-valuetext]="
+												noiseStrengthLabel() ??
+												('PANEL.SETTINGS.NOISE_SUPPRESSION_MAX' | translate)
+											"
+										/>
+									</mat-slider>
+									<span class="value">{{
+										noiseStrengthLabel() ?? ('PANEL.SETTINGS.NOISE_SUPPRESSION_MAX' | translate)
+									}}</span>
+								</div>
+								<p class="settings-hint">
+									{{ 'PANEL.SETTINGS.NOISE_SUPPRESSION_STRENGTH_HINT' | translate }}
+								</p>
+							</div>
+						}
+					</section>
+					<section class="settings-section comeet-section mic-test">
+						<div class="comeet-row">
+							<mat-icon class="material-symbols-outlined">graphic_eq</mat-icon>
+							<div class="comeet-row-text">
+								<span class="settings-section-title">{{ 'PANEL.SETTINGS.MIC_TEST' | translate }}</span>
+							</div>
+							@if (micTestRecording()) {
+								<span class="elapsed">{{ micTestElapsedLabel() }}</span>
+								<button mat-flat-button id="mic-test-stop" (click)="stopMicTest()">
+									<mat-icon>stop</mat-icon>
+									{{ 'PANEL.SETTINGS.MIC_TEST_STOP' | translate }}
+								</button>
+							} @else {
+								<button mat-stroked-button id="mic-test-record" (click)="startMicTest()">
+									<mat-icon>fiber_manual_record</mat-icon>
+									{{ 'PANEL.SETTINGS.MIC_TEST_RECORD' | translate }}
+								</button>
+							}
+						</div>
+						@if (micTestError()) {
+							<p class="settings-hint error">{{ micTestError()! | translate }}</p>
+						} @else if (micTestRecording()) {
+							<p class="settings-hint">{{ 'PANEL.SETTINGS.MIC_TEST_RECORDING' | translate }}</p>
+						} @else if (!micTestUrl()) {
+							<p class="settings-hint">{{ 'PANEL.SETTINGS.MIC_TEST_HINT' | translate }}</p>
+						}
+						@if (micTestUrl() && !micTestRecording()) {
+							<audio id="mic-test-playback" controls autoplay [src]="micTestUrl()"></audio>
+						}
+					</section>
+				}
 			}
 			@case (settingsOptions.LAYOUT) {
 				<ng-container *ngTemplateOutlet="layoutTemplate() ?? null" />
@@ -55,6 +146,32 @@
 							[matTooltip]="'PANEL.SETTINGS.DISPLAY_NAME_LOCKED' | translate"
 							>lock</mat-icon
 						>
+					</div>
+				</section>
+				<!-- comeet: spatial audio and hold music -->
+				<section class="settings-section comeet-section spatial-audio-section">
+					<div class="comeet-row">
+						<mat-icon class="material-symbols-outlined">spatial_audio</mat-icon>
+						<div class="comeet-row-text">
+							<span class="settings-section-title">{{ 'PANEL.SETTINGS.SPATIAL_AUDIO' | translate }}</span>
+						</div>
+						<ov-spatial-audio-selector />
+					</div>
+					<ov-spatial-audio-options />
+				</section>
+				<section class="settings-section comeet-section">
+					<div class="comeet-row">
+						<mat-icon class="material-symbols-outlined">music_note</mat-icon>
+						<div class="comeet-row-text">
+							<span class="settings-section-title">{{ 'PANEL.SETTINGS.HOLD_MUSIC' | translate }}</span>
+							<span class="settings-hint">{{ 'PANEL.SETTINGS.HOLD_MUSIC_HINT' | translate }}</span>
+						</div>
+						<mat-slide-toggle
+							id="hold-music-toggle"
+							[checked]="holdMusic.enabled()"
+							(change)="holdMusic.setEnabled($event.checked)"
+							[attr.aria-label]="'PANEL.SETTINGS.HOLD_MUSIC' | translate"
+						/>
 					</div>
 				</section>
 				@if (langSelectorVisible()) {

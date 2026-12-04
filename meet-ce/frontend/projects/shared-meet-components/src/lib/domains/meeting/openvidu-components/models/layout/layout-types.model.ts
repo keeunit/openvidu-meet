@@ -134,6 +134,10 @@ export interface OpenViduLayoutOptions {
 	bigMaxWidth: number;
 	/** Maximum height for big elements */
 	bigMaxHeight: number;
+	/** comeet: arrange the elements around the listener for spatial audio (see calculateSpatialLayout) */
+	spatial?: boolean;
+	/** comeet: receives every element's box (in the container) after a spatial layout pass, to position the voices */
+	onSpatialLayout?: (elements: HTMLElement[], boxes: LayoutBox[]) => void;
 }
 
 /**

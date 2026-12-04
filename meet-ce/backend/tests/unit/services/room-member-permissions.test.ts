@@ -496,10 +496,11 @@ describe('RoomMemberService.generateRoomMemberToken in a locked room', () => {
 	const TICKET = 'ticket-1';
 	const speaker: MeetRoomMemberPermissions = { ...none, meetingJoin: true };
 
+	// comeet: room link secrets grant nothing, so these joins come from a signed-in user.
 	class JoinStepsRoomMemberService extends RoomMemberService {
 		source: { memberId?: string; permissions: MeetRoomMemberPermissions } = { permissions: speaker };
 
-		protected override async resolvePermissionSourceFromSecret() {
+		protected override async resolvePermissionSourceFromAuthenticatedUser() {
 			return this.source;
 		}
 	}
@@ -532,7 +533,7 @@ describe('RoomMemberService.generateRoomMemberToken in a locked room', () => {
 	const join = (options: { waitingTicket?: string; participantName?: string } = {}, previousToken?: string) =>
 		memberService.generateRoomMemberToken(
 			ROOM_ID,
-			{ secret: 'link', joinMeeting: true, participantName: 'Ana', ...options },
+			{ joinMeeting: true, participantName: 'Ana', ...options },
 			previousToken
 		);
 
@@ -624,6 +625,17 @@ describe('RoomMemberService.generateRoomMemberToken in a locked room', () => {
 			participant: { participantIdentity: 'guest-1' }
 		});
 		expect(steps).toEqual([`knock:guest-1:${MeetRoomMemberRole.SPEAKER}`]);
+	});
+
+	it('refuses a room link secret: comeet has no guest access', async () => {
+		await expect(
+			memberService.generateRoomMemberToken(ROOM_ID, {
+				secret: 'link',
+				joinMeeting: true,
+				participantName: 'Ana'
+			})
+		).rejects.toMatchObject({ statusCode: 401 });
+		expect(steps).toEqual([]);
 	});
 
 	it('gives a holder of accessBypassLock a join token at once', async () => {

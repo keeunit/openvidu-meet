@@ -34,6 +34,7 @@ import { NavigationService } from '../../../shared/services/navigation.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { RuntimeConfigService } from '../../../shared/services/runtime-config.service';
 import { SoundService } from '../../../shared/services/sound.service';
+import { HoldMusicService } from '../openvidu-components/services/hold-music/hold-music.service';
 import { EmbeddedEventBusService } from '../../embedded/services/embedded-event-bus.service';
 import { RecordingService } from '../../recordings/services/recording.service';
 import { RoomMemberContextService } from '../../room-members/services/room-member-context.service';
@@ -202,7 +203,8 @@ describe('MeetingEventHandlerService', () => {
 			'playParticipantRoleUpgradedSound',
 			'playParticipantRoleDowngradedSound',
 			'playMeetingEndingSoonSound',
-			'playHandRaisedSound'
+			'playHandRaisedSound',
+			'playOtherParticipantJoinedChime'
 		]);
 
 		broadcastService = jasmine.createSpyObj<BroadcastService>('BroadcastService', ['getBroadcasts', 'request']);
@@ -251,6 +253,8 @@ describe('MeetingEventHandlerService', () => {
 				{ provide: NotificationService, useValue: notificationService },
 				{ provide: MeetingEndingSoonService, useValue: meetingEndingSoon },
 				{ provide: SoundService, useValue: soundService },
+				// comeet: hold music plays real audio; keep it out of these tests.
+				{ provide: HoldMusicService, useValue: jasmine.createSpyObj('HoldMusicService', ['setAlone', 'setInMeeting']) },
 				{ provide: TranslateService, useValue: { translate: (key: string) => key } }
 			]
 		});

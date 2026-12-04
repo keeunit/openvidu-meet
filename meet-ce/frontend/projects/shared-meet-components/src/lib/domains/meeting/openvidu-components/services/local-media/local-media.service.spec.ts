@@ -1,3 +1,4 @@
+import { AudioTrackProcessorService } from '../track-processor/audio-track-processor.service';
 import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LoggerService } from '../../../../../shared/services/logger.service';
@@ -529,7 +530,12 @@ describe('LocalMediaService', () => {
 		it('restates it when switching the microphone', async () => {
 			await service.switchMicrophone('mic-2');
 
-			expect(audio.restartOptions[0]).toEqual({ ...MICROPHONE_CAPTURE_DEFAULTS, deviceId: { exact: 'mic-2' } });
+			// comeet: the browser's own noise suppression and voice isolation follow DeepFilterNet's setting.
+			expect(audio.restartOptions[0]).toEqual({
+				...MICROPHONE_CAPTURE_DEFAULTS,
+				...TestBed.inject(AudioTrackProcessorService).browserNoiseConstraints,
+				deviceId: { exact: 'mic-2' }
+			});
 		});
 
 		it('re-reads the capture the mic monitor clones', async () => {

@@ -19,6 +19,7 @@ import { RecordingState } from '../../../models/recording.model';
 import { ToolbarAdditionalButtonsPosition } from '../../../models/toolbar.model';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { ViewportService } from '../../../services/viewport/viewport.service';
+import { ReactionPickerComponent } from '../../comeet-reactions/reaction-picker.component';
 
 /**
  * @internal
@@ -33,7 +34,8 @@ import { ViewportService } from '../../../services/viewport/viewport.service';
 		MatTooltipModule,
 		TranslatePipe,
 		NgTemplateOutlet,
-		MicStatusAlertComponent
+		MicStatusAlertComponent,
+		ReactionPickerComponent
 	],
 	templateUrl: './toolbar-media-buttons.component.html',
 	styleUrl: './toolbar-media-buttons.component.scss'

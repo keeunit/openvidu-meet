@@ -49,6 +49,8 @@ import {
 	egressProgress,
 	isEgressInProgress,
 	BroadcastStateService,
+	ConnectionState,
+	HoldMusicService,
 	LocalMediaService,
 	ScreenShareService,
 	MeetingEndingSoonService,
@@ -128,6 +130,10 @@ export class MeetingEventHandlerService {
 	protected navigationService = inject(NavigationService);
 	protected notificationService = inject(NotificationService);
 	protected soundService = inject(SoundService);
+	protected holdMusic = inject(HoldMusicService);
+
+	/** comeet: no join chime when someone reconnects within this time after leaving (network drops). */
+	private static readonly REJOIN_QUIET_MS = 15000;
 	protected runtimeConfigService = inject(RuntimeConfigService);
 	protected translateService = inject(TranslateService);
 	protected localMedia = inject(LocalMediaService);
@@ -176,14 +182,53 @@ export class MeetingEventHandlerService {
 			}
 		);
 
+		// comeet: chime when someone else joins (not for people already there when we join, not for agents,
+		// and not when someone drops and reconnects within a few seconds). Hold music while we wait for the
+		// first other person; once someone has been here the meeting has started, and when everyone else has
+		// left it is over: no music then.
+		const leftAt = new Map<string, number>();
+		let hadCompany = false;
+
+		const updateHoldMusic = () => {
+			const others = [...(room.remoteParticipants?.values() ?? [])].some((p) => !p.isAgent);
+
+			if (others) hadCompany = true;
+
+			this.holdMusic.setAlone(room.state === ConnectionState.Connected && !others && !hadCompany);
+		};
+
+		const comeetParticipantConnected = (participant: RemoteParticipant) => {
+			updateHoldMusic();
+
+			if (participant.isAgent) return;
+
+			const left = leftAt.get(participant.identity);
+
+			if (left !== undefined && Date.now() - left < MeetingEventHandlerService.REJOIN_QUIET_MS) return;
+
+			this.soundService.playOtherParticipantJoinedChime();
+		};
+
+		const comeetParticipantDisconnected = (participant: RemoteParticipant) => {
+			leftAt.set(participant.identity, Date.now());
+			updateHoldMusic();
+		};
+
+		room.on(RoomEvent.Connected, updateHoldMusic);
+		room.on(RoomEvent.ConnectionStateChanged, updateHoldMusic);
+		room.on(RoomEvent.Disconnected, () => this.holdMusic.setAlone(false));
+		updateHoldMusic();
+
 		// LiveKit fires these for REMOTE participants only; the local participant's own lifecycle
 		// is notified through meetingJoined/meetingLeft instead.
 		room.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
 			this.onRemoteParticipantConnected(participant);
+			comeetParticipantConnected(participant);
 		});
 
 		room.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant, reason?: DisconnectReason) => {
 			this.onRemoteParticipantDisconnected(participant, reason);
+			comeetParticipantDisconnected(participant);
 		});
 
 		room.on(

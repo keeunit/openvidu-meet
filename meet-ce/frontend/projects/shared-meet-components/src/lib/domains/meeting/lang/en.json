@@ -36,7 +36,9 @@
 		"BROADCAST_STARTED_TITLE": "This meeting is live",
 		"BROADCAST_STARTED_MESSAGE": "Your audio, your video and anything you share are being streamed outside this meeting.",
 		"BROADCAST_STOPPED_TITLE": "Live broadcast ended",
-		"BROADCAST_STOPPED_MESSAGE": "Nothing more is being streamed."
+		"BROADCAST_STOPPED_MESSAGE": "Nothing more is being streamed.",
+		"RECORDING": "recording",
+		"RECORDING_NOTICE": "All comeet meetings are recorded and accessible only to participants"
 	},
 	"TOOLBAR": {
 		"MUTE_AUDIO": "Mute your audio",
@@ -60,7 +62,8 @@
 		"ACTIVITIES": "Activities",
 		"PANELS": "Panels",
 		"NO_TRACKS_PUBLISHED": "Share audio or video to start recording.",
-		"VIEW_RECORDINGS": "View recordings"
+		"VIEW_RECORDINGS": "View recordings",
+		"REACTIONS": "Send a reaction"
 	},
 	"STREAM": {
 		"MUTE_SOUND": "Mute sound",
@@ -110,7 +113,9 @@
 				"GOOD": "Good",
 				"POOR": "Poor",
 				"LOST": "Lost"
-			}
+			},
+			"VOLUME": "Volume (only for you)",
+			"RESET_VOLUME": "Reset to 100%"
 		},
 		"ACTIVITIES": {
 			"TITLE": "Activities"
@@ -137,7 +142,38 @@
 			"LANGUAGE": "Language",
 			"THEME": "Theme",
 			"THEME_LIGHT": "Light",
-			"THEME_DARK": "Dark"
+			"THEME_DARK": "Dark",
+			"SPATIAL_AUDIO": "Spatial audio",
+			"SPATIAL_AUDIO_OFF": "Off",
+			"SPATIAL_AUDIO_PANNER": "Web Audio HRTF",
+			"SPATIAL_AUDIO_THK": "TH Köln HRTF (KU100)",
+			"SPATIAL_AUDIO_HINT": "Each voice comes from where the person is on your screen, as seen from 60 cm in front of a 30\" monitor: as if they sat behind it in your office. Use headphones.",
+			"SPATIAL_AUDIO_SPREAD": "Spread",
+			"SPATIAL_AUDIO_SPREAD_HINT": "1× is physically accurate (a few degrees between neighbours); more makes the directions more pronounced.",
+			"HEAD_TRACKING": "Head tracking",
+			"HEAD_TRACKING_HINT": "Follows your head with the camera, so the voices stay in place when you turn it. The video is analysed in your browser only.",
+			"HEAD_TRACKING_ACTIVE": "Tracking",
+			"HEAD_TRACKING_STARTING": "Starting camera…",
+			"SPATIAL_AUDIO_DEBUG": "Show audio angles (debug)",
+			"SPATIAL_AUDIO_DEBUG_HINT": "Shows on each video the angle its voice comes from: the tile's direction (times the spread) minus your head's turn.",
+			"HOLD_MUSIC": "Hold music",
+			"HOLD_MUSIC_HINT": "Plays quiet music while you wait for others to join. It stops when the first person joins.",
+			"NOISE_SUPPRESSION": "Noise suppression",
+			"NOISE_SUPPRESSION_HINT": "Filters background noise like typing, fans or traffic out of your microphone, using AI in your browser.",
+			"NOISE_SUPPRESSION_UNSUPPORTED": "Not available in this browser.",
+			"NOISE_SUPPRESSION_STRENGTH": "Strength",
+			"NOISE_SUPPRESSION_STRENGTH_HINT": "Lower keeps your voice more natural, higher removes more noise.",
+			"NOISE_SUPPRESSION_MAX": "Max",
+			"MIC_TEST": "Test your microphone",
+			"MIC_TEST_HINT": "Record yourself, then listen to how the others hear you.",
+			"MIC_TEST_RECORD": "Record",
+			"MIC_TEST_STOP": "Stop",
+			"MIC_TEST_RECORDING": "Recording… Click Stop to listen to it.",
+			"MIC_TEST_NO_MIC": "Turn on your microphone to test it.",
+			"MIC_TEST_UNSUPPORTED": "Recording isn't available in this browser.",
+			"HEAD_TRACKING_SEARCHING": "Looking for your face…",
+			"HEAD_TRACKING_ERROR": "Camera not available",
+			"SPATIAL_AUDIO_DOCS": "Documentation"
 		},
 		"BACKGROUND": {
 			"TITLE": "Background effects",
@@ -316,7 +352,8 @@
 	},
 	"SHARE_OVERLAY": {
 		"TITLE": "Start collaborating",
-		"SUBTITLE": "Share this link to bring others into the meeting"
+		"SUBTITLE": "Share this link to bring others into the meeting",
+		"ALONE_TITLE": "No one is here yet"
 	},
 	"INVITE_WITHOUT_LINK": {
 		"TITLE": "Waiting for others to join",

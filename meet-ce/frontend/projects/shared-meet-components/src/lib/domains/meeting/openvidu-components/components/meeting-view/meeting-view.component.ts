@@ -1,3 +1,5 @@
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ReactionsOverlayComponent } from '../comeet-reactions/reactions-overlay.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
 	AfterViewInit,
@@ -103,6 +105,8 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
 		MatIconModule,
 		MatProgressSpinnerModule,
 		MatSidenavModule,
+		MatTooltipModule,
+		ReactionsOverlayComponent,
 		SidenavLayoutDirective,
 		TranslatePipe,
 		MeetingMediaSetupComponent,
