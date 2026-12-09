@@ -636,7 +636,7 @@ export class MeetingEventHandlerService {
 			});
 		}
 
-		await this.navigationService.goToDisconnected(leftReason);
+		await this.navigationService.goToDisconnected(leftReason, event.roomName);
 	};
 
 	/**
