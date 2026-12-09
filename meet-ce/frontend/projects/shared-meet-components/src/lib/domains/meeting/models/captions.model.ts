@@ -88,6 +88,13 @@ export interface CaptionsConfig {
 	 * @default true
 	 */
 	showInterimTranscriptions?: boolean;
+
+	/**
+	 * comeet: whether joining a room may automatically enable subtitles according to the user's saved preference
+	 * (false in rooms where captions are disabled by configuration or E2EE).
+	 * @default true
+	 */
+	autoEnable?: boolean;
 }
 
 /**

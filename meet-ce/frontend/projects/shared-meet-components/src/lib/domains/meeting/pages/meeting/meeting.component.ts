@@ -146,13 +146,15 @@ export class MeetingComponent implements OnInit, OnDestroy {
 		this.meetingStateService.setLkRoom(lkRoom);
 
 		// Initialize captions service
+		const meetingUI = this.meetingContextService.meetingUI();
 		this.captionsService.initialize(lkRoom, {
 			maxVisibleCaptions: 3,
 			finalCaptionDuration: 5000,
 			// comeet: captions are transcribed in the browser, and on a device without WebGPU an unfinished
 			// caption is updated only every few seconds (see utterance-segmenter.ts); it must not vanish meanwhile.
 			interimCaptionDuration: 10000,
-			showInterimTranscriptions: true
+			showInterimTranscriptions: true,
+			autoEnable: meetingUI.showCaptionsControls && !meetingUI.showCaptionsControlsDisabled
 		});
 
 		// Setup LK room event listeners

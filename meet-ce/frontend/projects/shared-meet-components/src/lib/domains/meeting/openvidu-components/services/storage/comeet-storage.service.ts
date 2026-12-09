@@ -11,7 +11,8 @@ export enum ComeetStorageKeys {
 	HOLD_MUSIC = 'holdMusic',
 	NOISE_SUPPRESSION = 'noiseSuppression',
 	NOISE_SUPPRESSION_STRENGTH = 'noiseSuppressionStrength',
-	SUBTITLE_GENERATION = 'subtitleGeneration'
+	SUBTITLE_GENERATION = 'subtitleGeneration',
+	SHOW_SUBTITLES = 'showSubtitles'
 }
 
 /**
@@ -108,5 +109,17 @@ export class ComeetStorageService {
 
 	setSubtitleGeneration(enabled: boolean): void {
 		this.storage.set(ComeetStorageKeys.SUBTITLE_GENERATION, enabled);
+	}
+
+	/**
+	 * Whether subtitles are shown on the videos when joining a meeting (on by default);
+	 * see MeetingCaptionsService.
+	 */
+	getShowSubtitles(): boolean {
+		return this.storage.get<boolean>(ComeetStorageKeys.SHOW_SUBTITLES) ?? true;
+	}
+
+	setShowSubtitles(enabled: boolean): void {
+		this.storage.set(ComeetStorageKeys.SHOW_SUBTITLES, enabled);
 	}
 }

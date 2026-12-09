@@ -55,7 +55,8 @@ export class MeetingCaptionsService {
 		maxVisibleCaptions: 3,
 		finalCaptionDuration: 5000,
 		interimCaptionDuration: 3000,
-		showInterimTranscriptions: true
+		showInterimTranscriptions: true,
+		autoEnable: true
 	};
 
 	private config: Required<CaptionsConfig> = { ...this.defaultConfig };
@@ -168,8 +169,18 @@ export class MeetingCaptionsService {
 		// comeet: who shows subtitles is followed all along, so "Show subtitles" is only a local switch.
 		room.registerTextStreamHandler(DataTopic.CAPTIONS, this.handleCaptionsSignal);
 		room.on(RoomEvent.ParticipantDisconnected, this.onParticipantDisconnected);
+		// Subtitles default to on and remember the user's last setting in this browser.
+		const showOnJoin = this.config.autoEnable && this.storage.getShowSubtitles();
+
+		if (showOnJoin) {
+			this._areCaptionsEnabledByUser.set(true);
+			this.receiving = true;
+			room.registerTextStreamHandler(TRANSCRIPTION_TOPIC, this.handleTranscription.bind(this));
+			this.updateGeneration();
+		}
+
 		// Asked only now that the answers can be received: the others can't tell when this participant is listening.
-		void this.sendCaptionsSignal({ reading: false, askWhoReads: true });
+		void this.sendCaptionsSignal({ reading: showOnJoin, askWhoReads: true });
 
 		this.logger.d('Meeting Captions service initialized (ready to subscribe)');
 	}
@@ -192,6 +203,7 @@ export class MeetingCaptionsService {
 		}
 
 		this._areCaptionsEnabledByUser.set(true);
+		this.storage.setShowSubtitles(true);
 		await this.updateReceiving();
 		this.logger.d('Captions enabled');
 	}
@@ -212,6 +224,7 @@ export class MeetingCaptionsService {
 		// Clear all active captions immediately so the UI reflects the disabled state.
 		this.clearAllCaptions();
 		this._areCaptionsEnabledByUser.set(false);
+		this.storage.setShowSubtitles(false);
 		await this.updateReceiving();
 		this.logger.d('Captions disabled');
 	}

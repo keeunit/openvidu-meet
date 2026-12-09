@@ -45,6 +45,8 @@ describe('MeetingCaptionsService', () => {
 	let ownCaption: ((caption: OwnCaption) => void) | undefined;
 	let storedGeneration: boolean;
 	let setSubtitleGeneration: jasmine.Spy;
+	let storedShowSubtitles: boolean;
+	let setShowSubtitles: jasmine.Spy;
 	let localParticipant: WritableSignal<ParticipantStub>;
 	let remoteParticipants: WritableSignal<ParticipantStub[]>;
 	let panelService: PanelService;
@@ -117,6 +119,8 @@ describe('MeetingCaptionsService', () => {
 		sendText = jasmine.createSpy('sendText').and.resolveTo();
 		storedGeneration = true;
 		setSubtitleGeneration = jasmine.createSpy('setSubtitleGeneration');
+		storedShowSubtitles = false;
+		setShowSubtitles = jasmine.createSpy('setShowSubtitles');
 		localParticipant = signal(ALICE);
 		remoteParticipants = signal(REMOTE_PARTICIPANTS);
 
@@ -135,7 +139,12 @@ describe('MeetingCaptionsService', () => {
 				},
 				{
 					provide: ComeetStorageService,
-					useValue: { getSubtitleGeneration: () => storedGeneration, setSubtitleGeneration }
+					useValue: {
+						getSubtitleGeneration: () => storedGeneration,
+						setSubtitleGeneration,
+						getShowSubtitles: () => storedShowSubtitles,
+						setShowSubtitles
+					}
 				},
 				{
 					provide: ParticipantService,
@@ -707,6 +716,48 @@ describe('MeetingCaptionsService', () => {
 
 			jasmine.clock().tick(1);
 			expect(texts()).toEqual([]);
+		});
+	});
+
+	describe('saved show-subtitles preference', () => {
+		it('persists the user choice on enable and disable', async () => {
+			await service.enable();
+			expect(setShowSubtitles).toHaveBeenCalledWith(true);
+
+			await service.disable();
+			expect(setShowSubtitles).toHaveBeenCalledWith(false);
+		});
+
+		it('enables subtitles automatically on initialize when stored preference is true', () => {
+			service.destroy();
+			sendText.calls.reset();
+			transcription.start.calls.reset();
+			storedShowSubtitles = true;
+
+			service.initialize(room);
+
+			expect(service.areCaptionsEnabledByUser()).toBeTrue();
+			expect(handlers.has('lk.transcription')).toBeTrue();
+			expect(transcription.start).toHaveBeenCalledOnceWith(room, jasmine.any(Function));
+			expect(captionsSignals()).toEqual([
+				[JSON.stringify({ reading: true, askWhoReads: true }), { topic: 'captions', destinationIdentities: undefined }]
+			]);
+		});
+
+		it('does not auto-enable subtitles when autoEnable is false for the room', () => {
+			service.destroy();
+			sendText.calls.reset();
+			transcription.start.calls.reset();
+			storedShowSubtitles = true;
+
+			service.initialize(room, { autoEnable: false });
+
+			expect(service.areCaptionsEnabledByUser()).toBeFalse();
+			expect(handlers.has('lk.transcription')).toBeFalse();
+			expect(transcription.start).not.toHaveBeenCalled();
+			expect(captionsSignals()).toEqual([
+				[JSON.stringify({ reading: false, askWhoReads: true }), { topic: 'captions', destinationIdentities: undefined }]
+			]);
 		});
 	});
 });
