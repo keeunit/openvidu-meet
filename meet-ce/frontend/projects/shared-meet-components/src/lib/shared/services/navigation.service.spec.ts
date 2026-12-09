@@ -86,6 +86,50 @@ describe('NavigationService - hosted-mode event gates', () => {
 				jasmine.objectContaining({ queryParams: { reason: LeftEventReason.VOLUNTARY_LEAVE } })
 			);
 		});
+
+		describe('comeet feedback', () => {
+			let openFeedback: jasmine.Spy;
+
+			beforeEach(() => {
+				openFeedback = spyOn(service, 'openComeetFeedback');
+			});
+
+			for (const reason of [
+				LeftEventReason.VOLUNTARY_LEAVE,
+				LeftEventReason.MEETING_ENDED,
+				LeftEventReason.MEETING_ENDED_BY_SELF,
+				LeftEventReason.MEETING_ENDED_BY_DURATION_LIMIT
+			]) {
+				it(`opens the feedback form after ${reason} in the standalone app`, async () => {
+					await service.goToDisconnected(reason, 'team room');
+
+					expect(openFeedback).toHaveBeenCalledOnceWith('team room');
+					expect(router.navigate).not.toHaveBeenCalled();
+				});
+			}
+
+			for (const reason of [
+				LeftEventReason.NETWORK_DISCONNECT,
+				LeftEventReason.PARTICIPANT_KICKED,
+				LeftEventReason.SERVER_SHUTDOWN
+			]) {
+				it(`keeps the /disconnected screen after ${reason}`, async () => {
+					await service.goToDisconnected(reason, 'team room');
+
+					expect(openFeedback).not.toHaveBeenCalled();
+					expect(router.navigate).toHaveBeenCalledWith(['/disconnected'], jasmine.anything());
+				});
+			}
+
+			it('keeps the /disconnected screen in iframe mode', async () => {
+				iframeMode = true;
+
+				await service.goToDisconnected(LeftEventReason.VOLUNTARY_LEAVE, 'team room');
+
+				expect(openFeedback).not.toHaveBeenCalled();
+				expect(router.navigate).toHaveBeenCalledWith(['/disconnected'], jasmine.anything());
+			});
+		});
 	});
 
 	describe('goBackFromMeeting() → closeOrLeave()', () => {

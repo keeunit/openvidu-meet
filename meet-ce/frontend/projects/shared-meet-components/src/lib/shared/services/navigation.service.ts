@@ -11,6 +11,18 @@ import { LeaveRedirectService } from './leave-redirect.service';
 import { RuntimeConfigService } from './runtime-config.service';
 import { TokenStorageService } from './token-storage.service';
 
+
+/** comeet: the archive (same origin) page that opens the feedback form of the meeting just left. */
+export const COMEET_FEEDBACK_PATH = '/feedback/leave';
+
+/** comeet: leave reasons after which the feedback form opens instead of Meet's "you left" screen. */
+const COMEET_FEEDBACK_REASONS: ReadonlySet<LeftEventReason> = new Set([
+	LeftEventReason.VOLUNTARY_LEAVE,
+	LeftEventReason.MEETING_ENDED,
+	LeftEventReason.MEETING_ENDED_BY_SELF,
+	LeftEventReason.MEETING_ENDED_BY_DURATION_LIMIT
+]);
+
 @Service()
 export class NavigationService {
 	private readonly eventBus = inject(EmbeddedEventBusService);
@@ -320,15 +332,29 @@ export class NavigationService {
 	 * Transition to the post-leave view: the WC drives its mini-router to the disconnected route
 	 * (it has no Angular Router), while the SPA and iframe navigate to the in-app `/disconnected`
 	 * screen.
+	 *
+	 * comeet: in the standalone app, leaving on purpose or the meeting ending opens the comeet
+	 * archive's feedback form for that meeting instead (same origin, {@link COMEET_FEEDBACK_PATH}).
+	 * Network drops, kicks and the like keep Meet's screen, so people can rejoin.
 	 */
-	async goToDisconnected(reason: LeftEventReason): Promise<void> {
+	async goToDisconnected(reason: LeftEventReason, roomId?: string): Promise<void> {
 		// The WC has no router: drive the mini-router to the disconnected view.
 		if (this.runtimeConfigService.isWebcomponentMode()) {
 			await this.wcRouterGateway.navigate({ name: WcRouteName.DISCONNECTED, params: { reason } });
 			return;
 		}
 
+		if (roomId && !this.runtimeConfigService.isEmbeddedMode() && COMEET_FEEDBACK_REASONS.has(reason)) {
+			this.openComeetFeedback(roomId);
+			return;
+		}
+
 		await this.navigateTo('/disconnected', { reason }, true);
+	}
+
+	/** comeet: full-page navigation to the archive's feedback form (separate so specs can stub it). */
+	openComeetFeedback(roomId: string): void {
+		window.location.assign(`${COMEET_FEEDBACK_PATH}?room=${encodeURIComponent(roomId)}`);
 	}
 
 	// ── High-level navigation intents ─────────────────────────────────────
