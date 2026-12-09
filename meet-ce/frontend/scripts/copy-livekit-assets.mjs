@@ -4,7 +4,9 @@
 //   1) livekit-client's E2EE Web Worker                      -> src/assets/livekit/
 //   2) @mediapipe/tasks-vision WASM (used by                 -> src/assets/mediapipe/wasm/
 //      @livekit/track-processors for the virtual background)
-// Both are version-coupled to their packages, so they are copied from node_modules
+//   3) comeet: the onnxruntime-web runtime of the WebGPU     -> src/assets/onnxruntime-web/
+//      build (used by the live captions worker)
+// All are version-coupled to their packages, so they are copied from node_modules
 // on every build/serve/install (gitignored) instead of being committed. Resolving
 // via require.resolve keeps it robust to pnpm hoisting and the track-processors
 // fork (link: override). The selfie-segmenter .tflite model is NOT here: it ships
@@ -31,4 +33,14 @@ const trackProcessorsRequire = createRequire(require.resolve('@livekit/track-pro
 const mediapipeWasmSrc = join(dirname(trackProcessorsRequire.resolve('@mediapipe/tasks-vision')), 'wasm');
 cpSync(mediapipeWasmSrc, join(assetsDir, 'mediapipe', 'wasm'), { recursive: true });
 
-console.log('[livekit] Vendored E2EE worker + MediaPipe WASM into src/assets/');
+// 3) comeet: onnxruntime-web runtime -> assets/onnxruntime-web/
+// The WebGPU build loads this Emscripten module and its WASM at run time; the live captions worker points
+// ort.env.wasm.wasmPaths here, so they are served by Meet instead of a CDN.
+const ortDist = dirname(require.resolve('onnxruntime-web/webgpu'));
+const ortDir = join(assetsDir, 'onnxruntime-web');
+mkdirSync(ortDir, { recursive: true });
+for (const file of ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm']) {
+	copyFileSync(join(ortDist, file), join(ortDir, file));
+}
+
+console.log('[livekit] Vendored E2EE worker + MediaPipe WASM + onnxruntime-web into src/assets/');

@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "La registrazione non è disponibile in questo browser.",
 			"HEAD_TRACKING_SEARCHING": "Ricerca del volto…",
 			"HEAD_TRACKING_ERROR": "Fotocamera non disponibile",
-			"SPATIAL_AUDIO_DOCS": "Documentazione"
+			"SPATIAL_AUDIO_DOCS": "Documentazione",
+			"SUBTITLE_GENERATION": "Generazione dei sottotitoli",
+			"SUBTITLE_GENERATION_HINT": "Finché qualcuno nella riunione mostra i sottotitoli, il tuo browser trasforma ciò che dici in sottotitoli in inglese per quella persona.",
+			"SUBTITLE_STATUS_DISABLED": "Disattivata: nessuno vede i sottotitoli di ciò che dici.",
+			"SUBTITLE_STATUS_STANDBY": "In attesa: si avvia appena qualcuno mostra i sottotitoli.",
+			"SUBTITLE_STATUS_PREPARING": "Preparazione del riconoscimento vocale…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Download del riconoscimento vocale: {percent}% di {total} MB (solo la prima volta)",
+			"SUBTITLE_STATUS_LOADING": "Avvio del riconoscimento vocale…",
+			"SUBTITLE_STATUS_GPU": "Attiva, sulla scheda grafica.",
+			"SUBTITLE_STATUS_CPU": "Attiva, sul processore: i tuoi sottotitoli potrebbero arrivare in ritardo.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Il tuo microfono è spento: i sottotitoli di ciò che dici partono appena lo accendi.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Questo browser non può riconoscere la voce: nessuno vede i sottotitoli di ciò che dici.",
+			"SUBTITLE_STATUS_FAILED": "Il riconoscimento vocale si è interrotto per un errore. Disattiva e riattiva la generazione dei sottotitoli per riprovare."
 		},
 		"BACKGROUND": {
 			"TITLE": "Effetti di sfondo",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Sottotitolo di ",
 		"DISABLED_BY_ADMIN_TEXT": "Sottotitoli in tempo reale (disabilitati dall'amministratore)",
-		"ENABLE": "Abilita i sottotitoli in tempo reale",
-		"DISABLE": "Disabilita i sottotitoli in tempo reale",
-		"DISABLED_BY_ADMIN_TOOLTIP": "I sottotitoli in tempo reale sono disabilitati dall'amministratore"
+		"ENABLE": "Mostra sottotitoli",
+		"DISABLE": "Nascondi sottotitoli",
+		"DISABLED_BY_ADMIN_TOOLTIP": "I sottotitoli in tempo reale sono disabilitati dall'amministratore",
+		"PREPARING": "Preparazione dei sottotitoli…",
+		"PREPARING_PERCENT": "Preparazione dei sottotitoli… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "Trascrizione",
+			"TOGGLE": "Trascrizione",
+			"WAITING": "In attesa che qualcuno parli…",
+			"HINT": "Ciò che dicono i partecipanti appare qui finché questo pannello è aperto o i sottotitoli sono visibili.",
+			"SHOW_SUBTITLES": "Mostra i sottotitoli anche sui video",
+			"JUMP_TO_LATEST": "Vai al più recente"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Copia il link di accesso alla stanza",

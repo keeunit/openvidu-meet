@@ -50,6 +50,22 @@
 			[zoomState]="stream.zoom"
 		/>
 
+		<!-- comeet: the participant's live subtitle, above the status icons and the video controls -->
+		@if (caption(); as caption) {
+			<div
+				class="tile-caption-layer"
+				[animate.enter]="'tile-caption-enter'"
+				[animate.leave]="'tile-caption-leave'"
+				role="region"
+				aria-live="polite"
+				[attr.aria-label]="('CAPTIONS.ARIA_FROM' | translate) + caption.participantName"
+			>
+				<p class="tile-caption" [class.interim]="!caption.isFinal">
+					<span>{{ caption.text }}</span>
+				</p>
+			</div>
+		}
+
 		@if (
 			!stream.participant.hasEncryptionError &&
 			(!stream.participant.isMicrophoneEnabled || stream.isMutedForcibly || stream.isPinned || handPosition())

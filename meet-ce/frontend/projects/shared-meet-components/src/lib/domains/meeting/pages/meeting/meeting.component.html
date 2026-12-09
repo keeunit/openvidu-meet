@@ -72,6 +72,16 @@
 					<ng-content select="ov-meeting-toolbar-extra-buttons" />
 				</div>
 
+				<!-- comeet: the transcript panel's button, with the chat and participants buttons -->
+				<ng-container *ovToolbarAdditionalPanelButtons>
+					<ng-content select="ov-meeting-toolbar-transcript-button" />
+				</ng-container>
+
+				<!-- comeet: the transcript panel, the only panel added to the built-in ones -->
+				<ng-container *ovAdditionalPanels>
+					<ng-content select="ov-meeting-transcript-panel" />
+				</ng-container>
+
 				<!-- Toolbar More Options Additional Items -->
 				<ng-container *ovToolbarMoreOptionsAdditionalMenuItems>
 					<ng-content select="ov-meeting-toolbar-more-options-menu" />

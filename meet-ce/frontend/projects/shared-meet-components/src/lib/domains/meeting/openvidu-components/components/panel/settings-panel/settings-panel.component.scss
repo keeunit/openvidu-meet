@@ -173,6 +173,14 @@
 	}
 }
 
+.subtitle-generation > .settings-hint {
+	padding-left: 36px;
+
+	&.error {
+		color: var(--ov-error-color, #e53935);
+	}
+}
+
 .mic-test {
 	.elapsed {
 		font-variant-numeric: tabular-nums;

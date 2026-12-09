@@ -1,0 +1,108 @@
+// The panel frame (container, header, close button) comes from the built-in panels' stylesheet.
+
+.transcript-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.transcript-list {
+	flex: 1;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 0 14px 14px;
+	color: var(--ov-text-surface-color);
+	font-family: var(--ov-meet-font-family);
+}
+
+.transcript-entry {
+	&.with-header {
+		margin-top: 14px;
+	}
+
+	&:first-child {
+		margin-top: 0;
+	}
+}
+
+.entry-header {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 2px;
+}
+
+.entry-speaker {
+	min-width: 0;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.entry-time {
+	flex-shrink: 0;
+	font-size: 11px;
+	color: var(--ov-text-secondary-color);
+	font-variant-numeric: tabular-nums;
+}
+
+.entry-text {
+	margin: 2px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+
+	// Still being spoken: the words may change until the final text arrives.
+	&.interim {
+		font-style: italic;
+		opacity: 0.7;
+	}
+}
+
+.transcript-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	margin-top: 32px;
+	padding: 0 16px;
+	text-align: center;
+	color: var(--ov-text-secondary-color);
+
+	mat-icon {
+		font-size: 32px;
+		width: 32px;
+		height: 32px;
+		opacity: 0.6;
+	}
+
+	button {
+		margin-top: 10px;
+	}
+}
+
+.empty-title {
+	margin: 4px 0 0;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--ov-text-surface-color);
+}
+
+.empty-hint {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.jump-to-latest {
+	position: absolute;
+	bottom: 12px;
+	left: 50%;
+	transform: translateX(-50%);
+	border-radius: 999px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}

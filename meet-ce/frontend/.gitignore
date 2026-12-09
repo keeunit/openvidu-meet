@@ -2,3 +2,5 @@
 # (kept in sync with the installed livekit-client / @mediapipe versions, so not committed).
 /src/assets/livekit/
 /src/assets/mediapipe/wasm/
+# comeet: copied from onnxruntime-web by the same script.
+/src/assets/onnxruntime-web/

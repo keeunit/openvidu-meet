@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "Opnemen is niet beschikbaar in deze browser.",
 			"HEAD_TRACKING_SEARCHING": "Gezicht zoeken…",
 			"HEAD_TRACKING_ERROR": "Camera niet beschikbaar",
-			"SPATIAL_AUDIO_DOCS": "Documentatie"
+			"SPATIAL_AUDIO_DOCS": "Documentatie",
+			"SUBTITLE_GENERATION": "Ondertiteling maken",
+			"SUBTITLE_GENERATION_HINT": "Zolang iemand in de vergadering ondertiteling toont, maakt je browser van wat je zegt Engelse ondertiteling voor die persoon.",
+			"SUBTITLE_STATUS_DISABLED": "Uit: niemand ziet ondertiteling van wat je zegt.",
+			"SUBTITLE_STATUS_STANDBY": "Stand-by: start zodra iemand ondertiteling toont.",
+			"SUBTITLE_STATUS_PREPARING": "Spraakherkenning wordt voorbereid…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Spraakherkenning wordt gedownload: {percent}% van {total} MB (alleen de eerste keer)",
+			"SUBTITLE_STATUS_LOADING": "Spraakherkenning wordt gestart…",
+			"SUBTITLE_STATUS_GPU": "Actief, op de grafische kaart.",
+			"SUBTITLE_STATUS_CPU": "Actief, op de processor: je ondertiteling kan vertraagd verschijnen.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Je microfoon staat uit: ondertiteling van wat je zegt start zodra je hem aanzet.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Deze browser kan geen spraak herkennen: niemand ziet ondertiteling van wat je zegt.",
+			"SUBTITLE_STATUS_FAILED": "Spraakherkenning is gestopt door een fout. Zet ondertiteling maken uit en weer aan om het opnieuw te proberen."
 		},
 		"BACKGROUND": {
 			"TITLE": "Achtergrondeffecten",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Ondertiteling van ",
 		"DISABLED_BY_ADMIN_TEXT": "Live ondertiteling (uitgeschakeld door beheerder)",
-		"ENABLE": "Live ondertiteling inschakelen",
-		"DISABLE": "Live ondertiteling uitschakelen",
-		"DISABLED_BY_ADMIN_TOOLTIP": "Live ondertiteling is uitgeschakeld door de beheerder"
+		"ENABLE": "Ondertiteling tonen",
+		"DISABLE": "Ondertiteling verbergen",
+		"DISABLED_BY_ADMIN_TOOLTIP": "Live ondertiteling is uitgeschakeld door de beheerder",
+		"PREPARING": "Ondertiteling wordt voorbereid…",
+		"PREPARING_PERCENT": "Ondertiteling wordt voorbereid… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "Transcript",
+			"TOGGLE": "Transcript",
+			"WAITING": "Wachten op spraak…",
+			"HINT": "Wat iedereen zegt verschijnt hier zolang dit paneel open is of de ondertiteling wordt getoond.",
+			"SHOW_SUBTITLES": "Ondertiteling ook op de video's tonen",
+			"JUMP_TO_LATEST": "Naar het nieuwste"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "De toegangslink van de kamer kopiëren",

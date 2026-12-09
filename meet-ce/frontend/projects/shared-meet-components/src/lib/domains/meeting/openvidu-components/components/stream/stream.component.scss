@@ -255,8 +255,80 @@
 		font-size: clamp(20px, 16cqh, 34px);
 	}
 
+	// comeet: the participant's live subtitle. Kept clear of the status icons and the video controls at the bottom;
+	// sized by the tile's height. A tile too small to read it on leaves it to the bottom of the meeting (see
+	// MIN_CAPTION_TILE_WIDTH in stream.component.ts).
+	.tile-caption-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 1001; // above the video (889) and the tile corner (1000), below the video controls (9999)
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding: 8px;
+		container-type: size;
+		pointer-events: none;
+	}
+
+	.tile-caption {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end; // a long text overflows at the top, so its latest words stay in view
+		max-width: min(100%, 720px);
+		max-height: calc(3lh + 8px);
+		margin: 0 0 40px;
+		padding: 4px 12px;
+		overflow: hidden;
+		border-radius: 12px;
+		background-color: rgba(0, 0, 0, 0.72);
+		color: #fff;
+		font-family: var(--ov-meet-font-family, 'Roboto', Helvetica, Arial, sans-serif);
+		font-size: clamp(13px, 6.5cqh, 20px);
+		font-weight: 500;
+		line-height: 1.35;
+		text-align: center;
+		text-wrap: pretty;
+		overflow-wrap: anywhere;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+		&.interim span {
+			opacity: 0.85;
+		}
+	}
+
+	@container (max-height: 200px) {
+		.tile-caption {
+			max-height: calc(2lh + 8px);
+			margin-bottom: 36px;
+		}
+	}
+
+	.tile-caption-enter {
+		animation: tile-caption-fade 180ms ease-out;
+	}
+
+	.tile-caption-leave {
+		animation: tile-caption-fade 400ms ease-in reverse;
+	}
+
+	@keyframes tile-caption-fade {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.OV_stream.hand-raised::after {
+			animation: none;
+		}
+
+		.tile-caption-enter,
+		.tile-caption-leave {
 			animation: none;
 		}
 	}

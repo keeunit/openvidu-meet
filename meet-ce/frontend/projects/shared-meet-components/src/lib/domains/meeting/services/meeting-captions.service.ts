@@ -1,10 +1,28 @@
-import { Service, inject, signal } from '@angular/core';
-import { AiAssistantService } from '../../../shared/services/ai-assistant.service';
-import { Caption, CaptionsConfig } from '../models/captions.model';
-import type { TextStreamReader } from '../openvidu-components';
-import { ParticipantModel, ParticipantService, Room } from '../openvidu-components';
-import { LoggerService } from '../../../shared/services/logger.service';
+import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { ILogger } from '../../../shared/models/logger.model';
+import { LoggerService } from '../../../shared/services/logger.service';
+import {
+	Caption,
+	CaptionsConfig,
+	CaptionsSignalPayload,
+	TRANSCRIPT_PANEL,
+	TranscriptEntry
+} from '../models/captions.model';
+import type { RemoteParticipant, TextStreamReader } from '../openvidu-components';
+import {
+	ComeetStorageService,
+	DataTopic,
+	PanelService,
+	ParticipantModel,
+	ParticipantService,
+	Room,
+	RoomEvent
+} from '../openvidu-components';
+import { safeJsonParse } from '../openvidu-components/utils/utils';
+import { LiveTranscriptionService, OwnCaption } from './live-transcription.service';
+
+/** LiveKit's topic for transcriptions, which its agents use too. */
+const TRANSCRIPTION_TOPIC = 'lk.transcription';
 
 /**
  * Service responsible for managing live transcription captions.
@@ -15,14 +33,22 @@ import type { ILogger } from '../../../shared/models/logger.model';
  * - Handles both interim and final transcriptions
  * - Provides reactive signals for UI consumption
  *
- * Follows the single responsibility principle by focusing solely on caption management.
+ * comeet: there is no captions agent on the server. Each participant's browser transcribes its own microphone
+ * ({@link LiveTranscriptionService}), but only while someone in the meeting shows subtitles (this participant, or
+ * another one who announced it on the `captions` topic) and the participant has not switched subtitle generation off
+ * in the settings: in a meeting where nobody needs subtitles, nobody downloads the model or spends GPU/CPU on it. The
+ * text goes only to the participants showing subtitles, who see each caption on its speaker's video tile, or at the
+ * bottom of the meeting while that tile is too small to read it. A participant with the transcript panel open
+ * receives the captions too, and the panel lists everything received during the meeting.
  */
 @Service()
 export class MeetingCaptionsService {
 	private readonly participantService = inject(ParticipantService);
 	private readonly loggerService = inject(LoggerService);
 	private readonly logger: ILogger;
-	private readonly aiAssistantService = inject(AiAssistantService);
+	private readonly transcriptionService = inject(LiveTranscriptionService);
+	private readonly storage = inject(ComeetStorageService);
+	private readonly panelService = inject(PanelService);
 
 	// Configuration with defaults
 	private readonly defaultConfig: Required<CaptionsConfig> = {
@@ -40,7 +66,13 @@ export class MeetingCaptionsService {
 	// Reactive state
 	private readonly _captions = signal<Caption[]>([]);
 	private readonly _areCaptionsEnabledByUser = signal<boolean>(false);
-	private readonly _captionsAgentId = signal<string | null>(null);
+	private readonly _generationEnabled = signal(this.storage.getSubtitleGeneration());
+	/** comeet: identities of the remote participants showing subtitles, who are sent this participant's captions. */
+	private readonly _viewers = signal<ReadonlySet<string>>(new Set());
+	/** comeet: how many video tiles show the captions of each participant, by identity. */
+	private readonly _captionTiles = signal<ReadonlyMap<string, number>>(new Map());
+	/** comeet: every utterance received during the meeting, in the order they started. */
+	private readonly _transcript = signal<TranscriptEntry[]>([]);
 
 	/**
 	 * Current list of active captions
@@ -48,17 +80,71 @@ export class MeetingCaptionsService {
 	readonly captions = this._captions.asReadonly();
 	/**
 	 * Whether captions are enabled by the user
+	 *
+	 * comeet: the "Show subtitles" toggle of the toolbar.
 	 */
 	readonly areCaptionsEnabledByUser = this._areCaptionsEnabledByUser.asReadonly();
+	/** comeet: whether this participant lets their browser transcribe their microphone ("Subtitle generation"). */
+	readonly generationEnabled = this._generationEnabled.asReadonly();
+	/** comeet: what the transcription of the local microphone is doing ('off' while nobody shows subtitles). */
+	readonly transcriptionState = this.transcriptionService.state;
+	/** comeet: whether the local microphone is on, so the others can read what this participant says. */
+	readonly isMicrophoneTranscribed = this.transcriptionService.microphoneOn;
+	/** comeet: every utterance received during the meeting, for the transcript panel. */
+	readonly transcript = this._transcript.asReadonly();
+	/** comeet: whether the transcript panel is open, which receives the captions even while subtitles are hidden. */
+	readonly isTranscriptPanelOpen = computed(() => {
+		const panel = this.panelService.panelOpened();
+
+		return panel.isOpened && panel.panelType === TRANSCRIPT_PANEL;
+	});
+	/**
+	 * comeet: a shared screen leaves the camera tiles too small to read a subtitle on (testing showed several
+	 * sentences cramped on them), so meanwhile every subtitle is shown at the bottom of the meeting.
+	 */
+	private readonly isScreenShared = computed(
+		() =>
+			!!this.participantService.localParticipant()?.isScreenShareEnabled ||
+			this.participantService.remoteParticipants().some((participant) => participant.isScreenShareEnabled)
+	);
+	/** comeet: the latest caption of each participant, by identity, for their video tile. */
+	readonly tileCaptionBySpeaker = computed(
+		() =>
+			new Map(
+				this.isScreenShared()
+					? []
+					: this._captions().map((caption) => [caption.participantIdentity, caption] as const)
+			)
+	);
+	/** comeet: captions of participants without a video tile showing them, shown at the bottom of the meeting instead. */
+	readonly captionsWithoutTile = computed(() =>
+		this._captions().filter(
+			(caption) => this.isScreenShared() || !this._captionTiles().has(caption.participantIdentity)
+		)
+	);
 
 	// Map to track expiration timeouts
 	private expirationTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
 	// Map to track interim captions by participant and track
 	private interimCaptionMap = new Map<string, string>(); // key: `${participantIdentity}-${trackId}`
+	/** comeet: the transcript entry of the utterance each participant's track is still speaking, by the same key. */
+	private interimTranscriptEntries = new Map<string, string>();
+
+	/** comeet: sends this participant's captions one after the other, so a final text never overtakes its interim. */
+	private sending: Promise<void> = Promise.resolve();
+	/** comeet: whether the local microphone is being transcribed (also when that failed, until it is stopped). */
+	private generating = false;
+	/** comeet: whether this participant receives the captions of the others and announced it. */
+	private receiving = false;
 
 	constructor() {
 		this.logger = this.loggerService.get('OpenVidu Meet - MeetingCaptionsService');
+		// comeet: opening the transcript panel shows live captions right away, also with subtitles hidden.
+		effect(() => {
+			this.isTranscriptPanelOpen();
+			untracked(() => void this.updateReceiving());
+		});
 	}
 
 	/**
@@ -79,12 +165,20 @@ export class MeetingCaptionsService {
 		// Merge provided config with defaults
 		this.config = { ...this.defaultConfig, ...config };
 
+		// comeet: who shows subtitles is followed all along, so "Show subtitles" is only a local switch.
+		room.registerTextStreamHandler(DataTopic.CAPTIONS, this.handleCaptionsSignal);
+		room.on(RoomEvent.ParticipantDisconnected, this.onParticipantDisconnected);
+		// Asked only now that the answers can be received: the others can't tell when this participant is listening.
+		void this.sendCaptionsSignal({ reading: false, askWhoReads: true });
+
 		this.logger.d('Meeting Captions service initialized (ready to subscribe)');
 	}
 
 	/**
 	 * Enables captions by registering the transcription handler.
 	 * This is called when the user activates captions.
+	 *
+	 * comeet: "Show subtitles" on. Every participant with subtitle generation on starts transcribing their microphone.
 	 */
 	async enable(): Promise<void> {
 		if (!this.room) {
@@ -97,21 +191,17 @@ export class MeetingCaptionsService {
 			return;
 		}
 
-		try {
-			// Register the LiveKit transcription handler
-			const agent = await this.aiAssistantService.createLiveCaptionsAssistant();
-			this._captionsAgentId.set(agent.id);
-			this.room.registerTextStreamHandler('lk.transcription', this.handleTranscription.bind(this));
-			this._areCaptionsEnabledByUser.set(true);
-			this.logger.d('Captions enabled');
-		} catch (error) {
-			this.logger.e('Error enabling captions:', error);
-		}
+		this._areCaptionsEnabledByUser.set(true);
+		await this.updateReceiving();
+		this.logger.d('Captions enabled');
 	}
 
 	/**
 	 * Disables captions by clearing all captions and stopping transcription.
 	 * This is called when the user deactivates captions.
+	 *
+	 * comeet: the local microphone stays transcribed while other participants still show subtitles, and the captions
+	 * keep coming in while the transcript panel is open. The transcript is kept.
 	 */
 	async disable(): Promise<void> {
 		if (!this._areCaptionsEnabledByUser()) {
@@ -119,23 +209,37 @@ export class MeetingCaptionsService {
 			return;
 		}
 
-		try {
-			const agentId = this._captionsAgentId();
+		// Clear all active captions immediately so the UI reflects the disabled state.
+		this.clearAllCaptions();
+		this._areCaptionsEnabledByUser.set(false);
+		await this.updateReceiving();
+		this.logger.d('Captions disabled');
+	}
 
-			// Clear all active captions and unregister handler immediately so the UI
-			// reflects the disabled state before the async server call completes.
-			this.clearAllCaptions();
-			this._areCaptionsEnabledByUser.set(false);
-			this.room?.unregisterTextStreamHandler('lk.transcription');
+	/** comeet: switches subtitle generation on or off for this browser (persisted). */
+	setGenerationEnabled(enabled: boolean): void {
+		this._generationEnabled.set(enabled);
+		this.storage.setSubtitleGeneration(enabled);
+		this.updateGeneration();
+	}
 
-			if (agentId) {
-				await this.aiAssistantService.cancelAssistant(agentId);
-			}
+	/**
+	 * comeet: a video tile shows the captions of the participant with this identity, so they are left out of the
+	 * captions at the bottom of the meeting. Call the returned function once the tile is gone.
+	 */
+	showCaptionsOnTile(identity: string): () => void {
+		this._captionTiles.update((tiles) => new Map(tiles).set(identity, (tiles.get(identity) ?? 0) + 1));
 
-			this.logger.d('Captions disabled');
-		} catch (error) {
-			this.logger.e('Error disabling captions:', error);
-		}
+		return () =>
+			this._captionTiles.update((tiles) => {
+				const remaining = new Map(tiles);
+				const count = tiles.get(identity)! - 1;
+
+				if (count) remaining.set(identity, count);
+				else remaining.delete(identity);
+
+				return remaining;
+			});
 	}
 
 	/**
@@ -143,8 +247,21 @@ export class MeetingCaptionsService {
 	 */
 	destroy(): void {
 		this.clearAllCaptions();
+
+		if (this.room) {
+			if (this.receiving) this.room.unregisterTextStreamHandler(TRANSCRIPTION_TOPIC);
+
+			this.room.unregisterTextStreamHandler(DataTopic.CAPTIONS);
+			this.room.off(RoomEvent.ParticipantDisconnected, this.onParticipantDisconnected);
+		}
+
 		this.room = null;
+		this.receiving = false;
 		this._areCaptionsEnabledByUser.set(false);
+		this._viewers.set(new Set());
+		this._transcript.set([]);
+		this.interimTranscriptEntries.clear();
+		this.updateGeneration();
 		this.logger.d('Meeting Captions service destroyed');
 	}
 
@@ -163,6 +280,109 @@ export class MeetingCaptionsService {
 	}
 
 	/**
+	 * comeet: receives the captions of the others exactly while this participant shows subtitles or has the transcript
+	 * panel open, and tells the others, who transcribe their microphone only while someone receives it.
+	 */
+	private async updateReceiving(): Promise<void> {
+		const wanted = !!this.room && (this._areCaptionsEnabledByUser() || this.isTranscriptPanelOpen());
+
+		if (wanted === this.receiving) return;
+
+		this.receiving = wanted;
+
+		if (wanted) this.room!.registerTextStreamHandler(TRANSCRIPTION_TOPIC, this.handleTranscription.bind(this));
+		else this.room!.unregisterTextStreamHandler(TRANSCRIPTION_TOPIC);
+
+		this.updateGeneration();
+		await this.sendCaptionsSignal({ reading: wanted });
+	}
+
+	/** comeet: transcribes the local microphone exactly while it is switched on and someone receives captions. */
+	private updateGeneration(): void {
+		const wanted = !!this.room && this._generationEnabled() && (this.receiving || this._viewers().size > 0);
+
+		if (wanted === this.generating) return;
+
+		this.generating = wanted;
+
+		if (wanted) this.transcriptionService.start(this.room!, this.publishOwnCaption);
+		else this.transcriptionService.stop();
+	}
+
+	/** comeet: shows this participant's own caption (when receiving captions) and sends it to the viewers. */
+	private readonly publishOwnCaption = ({ text, isFinal, trackId, segmentId }: OwnCaption): void => {
+		const localParticipant = this.participantService.localParticipant();
+
+		if (!localParticipant) return;
+
+		if (this.receiving) this.showTranscription(localParticipant, text, isFinal, trackId);
+
+		const viewers = [...this._viewers()];
+
+		if (!viewers.length) return;
+
+		// The attributes LiveKit's agents send, which handleTranscription() reads on the other side.
+		const attributes = {
+			'lk.transcription_final': String(isFinal),
+			'lk.transcribed_track_id': trackId,
+			'lk.segment_id': segmentId
+		};
+		this.sending = this.sending
+			.then(() =>
+				this.participantService.sendText(text, {
+					topic: TRANSCRIPTION_TOPIC,
+					destinationIdentities: viewers,
+					attributes
+				})
+			)
+			.catch((error) => this.logger.w('Could not send a caption:', error));
+	};
+
+	/** comeet: tells the others (or the given participants) whether this participant shows subtitles. */
+	private async sendCaptionsSignal(payload: CaptionsSignalPayload, destinationIdentities?: string[]): Promise<void> {
+		try {
+			await this.participantService.sendText(JSON.stringify(payload), {
+				topic: DataTopic.CAPTIONS,
+				destinationIdentities
+			});
+		} catch (error) {
+			this.logger.w('Could not announce the captions state:', error);
+		}
+	}
+
+	private readonly handleCaptionsSignal = async (
+		reader: TextStreamReader,
+		{ identity }: { identity: string }
+	): Promise<void> => {
+		const payload = safeJsonParse<CaptionsSignalPayload>(await reader.readAll());
+
+		if (!payload || !this.participantService.getRemoteParticipantByIdentity(identity)) return;
+
+		if (payload.askWhoReads && this.receiving) {
+			void this.sendCaptionsSignal({ reading: true }, [identity]);
+		}
+
+		this._viewers.update((viewers) => {
+			const updated = new Set(viewers);
+
+			if (payload.reading) updated.add(identity);
+			else updated.delete(identity);
+
+			return updated;
+		});
+		this.updateGeneration();
+	};
+
+	private readonly onParticipantDisconnected = (participant: RemoteParticipant): void => {
+		this._viewers.update((viewers) => {
+			const updated = new Set(viewers);
+			updated.delete(participant.identity);
+			return updated;
+		});
+		this.updateGeneration();
+	};
+
+	/**
 	 * Handles incoming transcription data.
 	 *
 	 * @param data Transcription data from LiveKit
@@ -176,10 +396,6 @@ export class MeetingCaptionsService {
 			const isFinal = reader.info.attributes?.['lk.transcription_final'] === 'true';
 			const trackId = reader.info.attributes?.['lk.transcribed_track_id'] || '';
 
-			if (!text || text.trim() === '') {
-				return;
-			}
-
 			// Get full participant model from ParticipantService
 			const participant = this.participantService.getParticipantByIdentity(
 				participantIdentity
@@ -190,21 +406,65 @@ export class MeetingCaptionsService {
 				return;
 			}
 
-			// Generate a unique key for this participant's track
-			const key = `${participantIdentity}-${trackId}`;
-
-			if (isFinal) {
-				// Handle final transcription
-				this.handleFinalTranscription(key, participant, text, trackId);
-			} else {
-				// Handle interim transcription (if enabled)
-				if (this.config.showInterimTranscriptions) {
-					this.handleInterimTranscription(key, participant, text, trackId);
-				}
-			}
+			this.showTranscription(participant, text, isFinal, trackId);
 		} catch (error) {
 			this.logger.e('Error reading transcription stream:', error);
 		}
+	}
+
+	/** Shows a participant's transcribed text: a remote one's as it arrives, or (comeet) the local one's own. */
+	private showTranscription(participant: ParticipantModel, text: string, isFinal: boolean, trackId: string): void {
+		if (!text || text.trim() === '') {
+			return;
+		}
+
+		// Generate a unique key for this participant's track
+		const key = `${participant.identity}-${trackId}`;
+
+		this.addToTranscript(key, participant, text, isFinal);
+
+		// comeet: received for the transcript panel only while subtitles are hidden.
+		if (!this._areCaptionsEnabledByUser()) return;
+
+		if (isFinal) {
+			// Handle final transcription
+			this.handleFinalTranscription(key, participant, text, trackId);
+		} else {
+			// Handle interim transcription (if enabled)
+			if (this.config.showInterimTranscriptions) {
+				this.handleInterimTranscription(key, participant, text, trackId);
+			}
+		}
+	}
+
+	/**
+	 * comeet: writes an utterance into the transcript: its interim text replaces the previous one in place, and its
+	 * final text closes the entry, so the next utterance of the same track starts a new one.
+	 */
+	private addToTranscript(key: string, participant: ParticipantModel, text: string, isFinal: boolean): void {
+		const participantName = participant.name || participant.identity;
+		const interimEntryId = this.interimTranscriptEntries.get(key);
+
+		if (interimEntryId) {
+			this._transcript.update((entries) =>
+				entries.map((entry) => (entry.id === interimEntryId ? { ...entry, text, isFinal, participantName } : entry))
+			);
+		} else {
+			const entry: TranscriptEntry = {
+				id: this.generateCaptionId(),
+				participantIdentity: participant.identity,
+				participantName,
+				participantColor: participant.colorProfile,
+				text,
+				isFinal,
+				timestamp: Date.now()
+			};
+			this._transcript.update((entries) => [...entries, entry]);
+
+			if (!isFinal) this.interimTranscriptEntries.set(key, entry.id);
+		}
+
+		if (isFinal) this.interimTranscriptEntries.delete(key);
 	}
 
 	/**
@@ -216,12 +476,7 @@ export class MeetingCaptionsService {
 	 * @param text Transcribed text
 	 * @param trackId Track ID being transcribed
 	 */
-	private handleFinalTranscription(
-		key: string,
-		participant: ParticipantModel,
-		text: string,
-		trackId: string
-	): void {
+	private handleFinalTranscription(key: string, participant: ParticipantModel, text: string, trackId: string): void {
 		const currentCaptions = this._captions();
 
 		const displayName = participant?.name || participant?.identity;
@@ -331,12 +586,7 @@ export class MeetingCaptionsService {
 	 * @param isFinal Whether this is a final transcription
 	 * @returns The ID of the created caption
 	 */
-	private addNewCaption(
-		participant: ParticipantModel,
-		text: string,
-		trackId: string,
-		isFinal: boolean
-	): string {
+	private addNewCaption(participant: ParticipantModel, text: string, trackId: string, isFinal: boolean): string {
 		const caption: Caption = {
 			id: this.generateCaptionId(),
 			participantIdentity: participant.identity,

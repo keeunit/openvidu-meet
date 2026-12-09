@@ -1,11 +1,8 @@
 @use '_design-tokens.scss';
 
 .main-container {
+	position: relative; // comeet: anchors the captions over the layout
 	height: 100%;
-}
-
-.withFooter {
-	height: calc(100% - var(--ov-footer-height, 250px)) !important;
 }
 
 .main-share-room-access-link-container {

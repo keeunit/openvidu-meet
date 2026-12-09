@@ -1,0 +1,51 @@
+@if (isOpen()) {
+	<div class="panel-container" id="transcript-container">
+		<div class="panel-header-container">
+			<h3 class="panel-title">{{ 'CAPTIONS.TRANSCRIPT.TITLE' | translate }}</h3>
+			<button
+				class="panel-close-button"
+				mat-icon-button
+				[matTooltip]="'PANEL.CLOSE' | translate"
+				(click)="close()"
+			>
+				<mat-icon>close</mat-icon>
+			</button>
+		</div>
+
+		<div class="transcript-body">
+			<div class="transcript-list" #list role="log" aria-live="polite" (scroll)="onScroll(list)">
+				@for (row of rows(); track row.entry.id) {
+					<div class="transcript-entry" [class.with-header]="row.showHeader">
+						@if (row.showHeader) {
+							<div class="entry-header">
+								<span class="entry-speaker" [style.color]="row.entry.participantColor">
+									{{ row.entry.participantName }}
+								</span>
+								<time class="entry-time">{{ row.entry.timestamp | date: 'HH:mm' }}</time>
+							</div>
+						}
+						<p class="entry-text" [class.interim]="!row.entry.isFinal">{{ row.entry.text }}</p>
+					</div>
+				} @empty {
+					<div class="transcript-empty">
+						<mat-icon class="material-symbols-outlined">transcribe</mat-icon>
+						<p class="empty-title">{{ 'CAPTIONS.TRANSCRIPT.WAITING' | translate }}</p>
+						<p class="empty-hint">{{ 'CAPTIONS.TRANSCRIPT.HINT' | translate }}</p>
+						@if (canShowSubtitles() && !areSubtitlesShown()) {
+							<button mat-stroked-button id="transcript-show-subtitles" (click)="showSubtitles()">
+								{{ 'CAPTIONS.TRANSCRIPT.SHOW_SUBTITLES' | translate }}
+							</button>
+						}
+					</div>
+				}
+			</div>
+
+			@if (isScrolledUp()) {
+				<button mat-flat-button id="transcript-jump-to-latest" class="jump-to-latest" (click)="jumpToLatest(list)">
+					<mat-icon>arrow_downward</mat-icon>
+					{{ 'CAPTIONS.TRANSCRIPT.JUMP_TO_LATEST' | translate }}
+				</button>
+			}
+		</div>
+	</div>
+}

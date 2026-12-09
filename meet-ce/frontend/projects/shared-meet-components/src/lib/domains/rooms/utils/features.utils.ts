@@ -100,17 +100,15 @@ export class FeatureCalculator {
 	/**
 	 * Computes the captions status based on room and global configuration
 	 * HIDDEN: room config disabled
-	 * ENABLED: room config enabled AND global config enabled
-	 * DISABLED_WITH_WARNING: room config enabled BUT global config disabled
+	 * ENABLED: room config enabled
+	 *
+	 * comeet: captions are transcribed in each participant's browser, not by a server agent, so the deployment's
+	 * switch for that agent (MEET_CAPTIONS_ENABLED) does not apply and never greys the captions button out.
 	 */
 	protected static computeCaptionsStatus(
 		roomCaptionsConfig: MeetRoomCaptionsConfig,
-		globalEnabled: boolean
+		_globalEnabled: boolean
 	): CaptionsStatus {
-		if (!roomCaptionsConfig.enabled) {
-			return 'HIDDEN';
-		}
-
-		return globalEnabled ? 'ENABLED' : 'DISABLED_WITH_WARNING';
+		return roomCaptionsConfig.enabled ? 'ENABLED' : 'HIDDEN';
 	}
 }

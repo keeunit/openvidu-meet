@@ -1,9 +1,8 @@
 @if (lkRoom()) {
-	<div class="main-container" [class.withFooter]="areCaptionsEnabledByUser()">
+	<div class="main-container">
 		<ov-smart-layout
 			[ovSmartLayoutAllowed]="showLayoutSelector()"
 			[ovShowHiddenParticipantsIndicator]="!shouldShowOverlay()"
-			[class.withFooter]="areCaptionsEnabledByUser()"
 			(hiddenParticipantsIndicatorClicked)="toggleParticipantsPanel()"
 		>
 			<ng-container *ovLayoutAdditionalElements>
@@ -24,9 +23,10 @@
 				}
 			</ng-container>
 		</ov-smart-layout>
+		<!-- Live Captions Component -->
+		<!-- comeet: over the layout instead of a footer, for the captions no video tile shows -->
+		@if (areCaptionsEnabledByUser()) {
+			<ov-meeting-captions [captions]="captionsWithoutTile()" [transcriptionState]="transcriptionState()" />
+		}
 	</div>
-	<!-- Live Captions Component -->
-	@if (areCaptionsEnabledByUser()) {
-		<ov-meeting-captions [captions]="captions()" />
-	}
 }

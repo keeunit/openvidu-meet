@@ -260,3 +260,30 @@ describe('FeatureCalculator.applyAppearanceConfig', () => {
 		expect(showThemeSelector(themeConfig())).toBeTrue();
 	});
 });
+
+describe('FeatureCalculator.applyRoomConfig captions (comeet)', () => {
+	const roomConfig = (captionsEnabled: boolean) =>
+		({
+			recording: { enabled: false },
+			broadcast: { enabled: false },
+			chat: { enabled: true },
+			virtualBackground: { enabled: true },
+			captions: { enabled: captionsEnabled },
+			raiseHand: { enabled: true },
+			reactions: { enabled: true }
+		}) as MeetRoomConfig;
+
+	const captionsFeatures = (captionsEnabled: boolean, globalEnabled: boolean) => {
+		const features = {} as RoomFeatures;
+		FeatureCalculator.applyRoomConfig(features, roomConfig(captionsEnabled), globalEnabled);
+		return { shown: features.showCaptionsControls, disabled: features.showCaptionsControlsDisabled };
+	};
+
+	it('offers captions in a room with captions on although the deployment runs no captions agent', () => {
+		expect(captionsFeatures(true, false)).toEqual({ shown: true, disabled: false });
+	});
+
+	it('hides captions in a room with captions off', () => {
+		expect(captionsFeatures(false, true)).toEqual({ shown: false, disabled: false });
+	});
+});

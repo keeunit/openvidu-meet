@@ -44,6 +44,24 @@ export interface Caption {
 }
 
 /**
+ * comeet: an utterance in the transcript of the meeting (the subtitles panel). Its text is updated in place while it
+ * is being spoken, until its final text arrives.
+ */
+export interface TranscriptEntry {
+	id: string;
+	participantIdentity: string;
+	participantName: string;
+	participantColor: string;
+	text: string;
+	isFinal: boolean;
+	/** When the utterance's first words arrived. */
+	timestamp: number;
+}
+
+/** comeet: the panel type of the transcript panel, toggled through the `PanelService` like the built-in panels. */
+export const TRANSCRIPT_PANEL = 'transcript';
+
+/**
  * Configuration options for the captions display
  */
 export interface CaptionsConfig {
@@ -70,4 +88,15 @@ export interface CaptionsConfig {
 	 * @default true
 	 */
 	showInterimTranscriptions?: boolean;
+}
+
+/**
+ * comeet: what a participant announces on the `captions` topic. The captions are transcribed in each participant's
+ * browser while someone shows subtitles, and sent only to the participants showing them.
+ */
+export interface CaptionsSignalPayload {
+	/** Whether the sender shows subtitles. */
+	reading: boolean;
+	/** Sent by a participant who just joined: the ones showing subtitles answer with `reading: true`. */
+	askWhoReads?: boolean;
 }

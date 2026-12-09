@@ -10,3 +10,5 @@ export * from './meeting-toolbar-extra-buttons/meeting-toolbar-extra-buttons.com
 export * from './meeting-toolbar-leave-button/meeting-toolbar-leave-button.component';
 export * from './meeting-toolbar-more-options-menu/meeting-toolbar-more-options-menu.component';
 export * from './meeting-toolbar-reactions-button/meeting-toolbar-reactions-button.component';
+export * from './meeting-toolbar-transcript-button/meeting-toolbar-transcript-button.component';
+export * from './meeting-transcript-panel/meeting-transcript-panel.component';

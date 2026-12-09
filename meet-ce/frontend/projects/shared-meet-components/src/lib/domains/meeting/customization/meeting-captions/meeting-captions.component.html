@@ -20,4 +20,9 @@
 			</div>
 		}
 	</div>
+	@if (transcriptionStatus(); as status) {
+		<p class="transcription-status" role="status">
+			{{ status.key | translate: status.params }}
+		</p>
+	}
 </div>

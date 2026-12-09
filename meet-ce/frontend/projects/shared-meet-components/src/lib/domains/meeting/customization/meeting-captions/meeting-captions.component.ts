@@ -1,6 +1,14 @@
-import { Component, effect, ElementRef, input, signal, untracked, viewChildren } from '@angular/core';
+import { Component, computed, effect, ElementRef, input, signal, untracked, viewChildren } from '@angular/core';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import type { TranslateParams } from '../../../../shared/services/i18n/translate.service';
+import type { LiveTranscriptionState } from '../../live-transcription/live-transcription.model';
 import { Caption } from '../../models/captions.model';
+
+/** comeet: a line under the captions while the transcription of the local microphone is starting. */
+interface TranscriptionStatusLine {
+	key: string;
+	params?: TranslateParams;
+}
 
 @Component({
 	selector: 'ov-meeting-captions',
@@ -10,7 +18,27 @@ import { Caption } from '../../models/captions.model';
 })
 export class MeetingCaptionsComponent {
 	// Reactive caption data from service
+	// comeet: only the captions no video tile shows (no tile on screen, a tile too small or a shared screen).
 	captions = input<Caption[]>([]);
+	/** comeet: what the transcription of the local microphone is doing. */
+	transcriptionState = input<LiveTranscriptionState>({ phase: 'off' });
+
+	/**
+	 * comeet: a brief note while the local transcription starts. Anything else about it (processor mode, microphone
+	 * off, errors) is in the subtitle generation settings, to keep the meeting view clear.
+	 */
+	protected readonly transcriptionStatus = computed<TranscriptionStatusLine | null>(() => {
+		const state = this.transcriptionState();
+
+		if (state.phase === 'downloading' && state.totalBytes > 0) {
+			return {
+				key: 'CAPTIONS.PREPARING_PERCENT',
+				params: { percent: Math.floor((100 * state.loadedBytes) / state.totalBytes) }
+			};
+		}
+
+		return state.phase === 'downloading' || state.phase === 'loading' ? { key: 'CAPTIONS.PREPARING' } : null;
+	});
 
 	// Track animation state for each caption
 	captionAnimationState = signal<Map<string, 'entering' | 'active' | 'leaving'>>(new Map());

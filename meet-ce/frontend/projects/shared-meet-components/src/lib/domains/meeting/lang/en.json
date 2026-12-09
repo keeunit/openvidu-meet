@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "Recording isn't available in this browser.",
 			"HEAD_TRACKING_SEARCHING": "Looking for your face…",
 			"HEAD_TRACKING_ERROR": "Camera not available",
-			"SPATIAL_AUDIO_DOCS": "Documentation"
+			"SPATIAL_AUDIO_DOCS": "Documentation",
+			"SUBTITLE_GENERATION": "Subtitle generation",
+			"SUBTITLE_GENERATION_HINT": "While someone in the meeting shows subtitles, your browser turns what you say into English subtitles for them.",
+			"SUBTITLE_STATUS_DISABLED": "Off: nobody sees subtitles of what you say.",
+			"SUBTITLE_STATUS_STANDBY": "On standby: starts as soon as someone shows subtitles.",
+			"SUBTITLE_STATUS_PREPARING": "Preparing speech recognition…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Downloading speech recognition: {percent}% of {total} MB (only the first time)",
+			"SUBTITLE_STATUS_LOADING": "Starting speech recognition…",
+			"SUBTITLE_STATUS_GPU": "Active, on the graphics card.",
+			"SUBTITLE_STATUS_CPU": "Active, on the processor: your subtitles may come with a delay.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Your microphone is off: subtitles of what you say start once you turn it on.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "This browser can't recognise speech: nobody sees subtitles of what you say.",
+			"SUBTITLE_STATUS_FAILED": "Speech recognition stopped with an error. Switch subtitle generation off and on to try again."
 		},
 		"BACKGROUND": {
 			"TITLE": "Background effects",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Caption from ",
 		"DISABLED_BY_ADMIN_TEXT": "Live captions (disabled by admin)",
-		"ENABLE": "Enable live captions",
-		"DISABLE": "Disable live captions",
-		"DISABLED_BY_ADMIN_TOOLTIP": "Live captions are disabled by admin"
+		"ENABLE": "Show subtitles",
+		"DISABLE": "Hide subtitles",
+		"DISABLED_BY_ADMIN_TOOLTIP": "Live captions are disabled by admin",
+		"PREPARING": "Preparing subtitles…",
+		"PREPARING_PERCENT": "Preparing subtitles… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "Transcript",
+			"TOGGLE": "Transcript",
+			"WAITING": "Waiting for speech…",
+			"HINT": "What everyone says appears here while this panel is open or subtitles are shown.",
+			"SHOW_SUBTITLES": "Show subtitles on the videos too",
+			"JUMP_TO_LATEST": "Jump to latest"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Copy the room access link",

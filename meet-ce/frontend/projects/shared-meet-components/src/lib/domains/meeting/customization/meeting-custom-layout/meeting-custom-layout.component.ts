@@ -27,7 +27,8 @@ export class MeetingCustomLayoutComponent {
 	lkRoom = this.meetingStateService.lkRoom;
 	roomAccessUrl = this.roomAccessLinkService.speakerPublicLink;
 	areCaptionsEnabledByUser = this.captionsService.areCaptionsEnabledByUser;
-	captions = this.captionsService.captions;
+	captionsWithoutTile = this.captionsService.captionsWithoutTile;
+	transcriptionState = this.captionsService.transcriptionState;
 	isEmbeddedMode = this.runtimeConfigService.isEmbeddedMode;
 	// Title/subtitle are resolved reactively in the template via the translate pipe (see SHARE_OVERLAY);
 	// only the presentation sizing lives here.

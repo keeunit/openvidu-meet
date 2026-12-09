@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "このブラウザーでは録音できません。",
 			"HEAD_TRACKING_SEARCHING": "顔を探しています…",
 			"HEAD_TRACKING_ERROR": "カメラを利用できません",
-			"SPATIAL_AUDIO_DOCS": "ドキュメント"
+			"SPATIAL_AUDIO_DOCS": "ドキュメント",
+			"SUBTITLE_GENERATION": "字幕の生成",
+			"SUBTITLE_GENERATION_HINT": "会議で誰かが字幕を表示している間、ブラウザがあなたの発言を英語の字幕にしてその人に送ります。",
+			"SUBTITLE_STATUS_DISABLED": "オフ: あなたの発言の字幕は誰にも表示されません。",
+			"SUBTITLE_STATUS_STANDBY": "待機中: 誰かが字幕を表示するとすぐに開始します。",
+			"SUBTITLE_STATUS_PREPARING": "音声認識を準備しています…",
+			"SUBTITLE_STATUS_DOWNLOADING": "音声認識をダウンロードしています: {total} MB 中 {percent}%（初回のみ）",
+			"SUBTITLE_STATUS_LOADING": "音声認識を開始しています…",
+			"SUBTITLE_STATUS_GPU": "動作中（グラフィックカード）。",
+			"SUBTITLE_STATUS_CPU": "動作中（プロセッサ）: 字幕が遅れて表示されることがあります。",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "マイクがオフです: オンにするとあなたの発言の字幕が始まります。",
+			"SUBTITLE_STATUS_UNSUPPORTED": "このブラウザは音声を認識できません: あなたの発言の字幕は誰にも表示されません。",
+			"SUBTITLE_STATUS_FAILED": "エラーにより音声認識が停止しました。字幕の生成をオフにしてから再度オンにしてください。"
 		},
 		"BACKGROUND": {
 			"TITLE": "背景効果",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "字幕：",
 		"DISABLED_BY_ADMIN_TEXT": "ライブ字幕（管理者により無効）",
-		"ENABLE": "ライブ字幕を有効にする",
-		"DISABLE": "ライブ字幕を無効にする",
-		"DISABLED_BY_ADMIN_TOOLTIP": "ライブ字幕は管理者により無効にされています"
+		"ENABLE": "字幕を表示",
+		"DISABLE": "字幕を非表示",
+		"DISABLED_BY_ADMIN_TOOLTIP": "ライブ字幕は管理者により無効にされています",
+		"PREPARING": "字幕を準備しています…",
+		"PREPARING_PERCENT": "字幕を準備しています… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "文字起こし",
+			"TOGGLE": "文字起こし",
+			"WAITING": "発言を待っています…",
+			"HINT": "このパネルを開いているか字幕を表示している間、全員の発言がここに表示されます。",
+			"SHOW_SUBTITLES": "ビデオにも字幕を表示",
+			"JUMP_TO_LATEST": "最新へ移動"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "ルームアクセスリンクをコピー",

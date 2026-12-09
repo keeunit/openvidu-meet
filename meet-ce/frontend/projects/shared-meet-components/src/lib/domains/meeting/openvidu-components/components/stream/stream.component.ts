@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MeetingCaptionsService } from '../../../services/meeting-captions.service';
 import { MeetingReactionsService } from '../../../services/meeting-reactions.service';
 import { AvatarView, DEFAULT_AVATAR_VIEW } from '../../models/avatar-view.model';
 import { ParticipantStream } from '../../models/participant.model';
@@ -18,6 +19,13 @@ import { AudioWaveComponent } from '../audio-wave/audio-wave.component';
 import { ConnectionQualityIndicatorComponent } from '../connection-quality-indicator/connection-quality-indicator.component';
 import { ReactionComponent } from '../reaction/reaction.component';
 import { VideoElementComponent } from '../video-element/video-element.component';
+
+/**
+ * comeet: a camera tile narrower or lower than this (px) leaves its participant's subtitles at the bottom of the
+ * meeting, where they have room to be read.
+ */
+const MIN_CAPTION_TILE_WIDTH = 280;
+const MIN_CAPTION_TILE_HEIGHT = 180;
 
 /**
  * The **StreamComponent** is hosted inside of the {@link LayoutComponent}.
@@ -47,6 +55,7 @@ export class StreamComponent implements OnDestroy {
 	private readonly reactionsService = inject(MeetingReactionsService);
 	private readonly volumeService = inject(ParticipantVolumeService);
 	private readonly spatialAudio = inject(SpatialAudioService);
+	private readonly captionsService = inject(MeetingCaptionsService);
 
 	/** comeet: debug overlay with the angle this stream's voice is played from (spatial audio debug mode). */
 	readonly spatialAngle = computed(() => {
@@ -160,6 +169,30 @@ export class StreamComponent implements OnDestroy {
 
 	protected readonly reactionNameKeys = REACTION_NAME_KEYS;
 
+	/** comeet: whether the tile is large enough to read a subtitle on, kept up to date by {@link tileSizeEffect}. */
+	private readonly fitsCaption = signal(false);
+
+	/** comeet: whose live subtitles this tile shows: its participant's, on a camera tile large enough to read them. */
+	private readonly captionSpeaker = computed(() => {
+		const stream = this.stream();
+
+		return stream?.isCameraStream && this.fitsCaption() ? stream.participant.identity : undefined;
+	});
+
+	/** comeet: the participant's latest subtitle, shown at the bottom of the tile. */
+	readonly caption = computed(() => {
+		const speaker = this.captionSpeaker();
+
+		return speaker ? this.captionsService.tileCaptionBySpeaker().get(speaker) : undefined;
+	});
+
+	/** comeet: keeps this participant's subtitles out of the ones shown at the bottom of the meeting. */
+	private readonly captionTileEffect = effect((onCleanup) => {
+		const speaker = this.captionSpeaker();
+
+		if (speaker) onCleanup(this.captionsService.showCaptionsOnTile(speaker));
+	});
+
 	/**
 	 * @ignore
 	 */
@@ -173,6 +206,20 @@ export class StreamComponent implements OnDestroy {
 	readonly streamContainerQuery = viewChild('streamContainer', { read: ElementRef });
 
 	private readonly HOVER_TIMEOUT = 2000;
+
+	/** comeet: follows the tile's size, which changes with the layout (screen share, more participants, panels). */
+	private readonly tileSizeEffect = effect((onCleanup) => {
+		const element = this.streamContainerQuery()?.nativeElement as HTMLElement | undefined;
+
+		if (!element) return;
+
+		const observer = new ResizeObserver(([entry]) => {
+			const { width, height } = entry.contentRect;
+			this.fitsCaption.set(width >= MIN_CAPTION_TILE_WIDTH && height >= MIN_CAPTION_TILE_HEIGHT);
+		});
+		observer.observe(element);
+		onCleanup(() => observer.disconnect());
+	});
 
 	/** Element the native mousemove listener is currently attached to (the @if recreates it). */
 	private hoverBoundElement: HTMLElement | undefined;

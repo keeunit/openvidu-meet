@@ -1,0 +1,25 @@
+@if (showButton()) {
+	@if (isCompactToolbar()) {
+		<button
+			mat-menu-item
+			id="transcript-panel-btn"
+			class="panel-menu-item"
+			[class.active-menu-item]="isOpen()"
+			[attr.aria-label]="'CAPTIONS.TRANSCRIPT.TOGGLE' | translate"
+			(click)="toggle()"
+		>
+			<mat-icon class="material-symbols-outlined">transcribe</mat-icon>
+		</button>
+	} @else {
+		<button
+			mat-icon-button
+			id="transcript-panel-btn"
+			class="panel-button"
+			[class.active-btn]="isOpen()"
+			[matTooltip]="'CAPTIONS.TRANSCRIPT.TOGGLE' | translate"
+			(click)="toggle()"
+		>
+			<mat-icon class="material-symbols-outlined">transcribe</mat-icon>
+		</button>
+	}
+}

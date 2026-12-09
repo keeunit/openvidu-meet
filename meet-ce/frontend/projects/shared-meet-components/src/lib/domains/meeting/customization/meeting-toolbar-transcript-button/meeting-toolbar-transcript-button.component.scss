@@ -1,0 +1,5 @@
+// The look of the toolbar's own panel buttons, whose styles don't reach a projected button.
+.panel-button {
+	border-radius: var(--ov-toolbar-buttons-radius);
+	color: var(--ov-text-primary-color);
+}

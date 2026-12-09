@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "Aufnehmen ist in diesem Browser nicht möglich.",
 			"HEAD_TRACKING_SEARCHING": "Suche Ihr Gesicht…",
 			"HEAD_TRACKING_ERROR": "Kamera nicht verfügbar",
-			"SPATIAL_AUDIO_DOCS": "Dokumentation"
+			"SPATIAL_AUDIO_DOCS": "Dokumentation",
+			"SUBTITLE_GENERATION": "Untertitel erzeugen",
+			"SUBTITLE_GENERATION_HINT": "Solange jemand im Meeting Untertitel anzeigt, macht dein Browser aus dem, was du sagst, englische Untertitel für diese Person.",
+			"SUBTITLE_STATUS_DISABLED": "Aus: Niemand sieht Untertitel zu dem, was du sagst.",
+			"SUBTITLE_STATUS_STANDBY": "Bereit: startet, sobald jemand Untertitel anzeigt.",
+			"SUBTITLE_STATUS_PREPARING": "Spracherkennung wird vorbereitet…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Spracherkennung wird geladen: {percent} % von {total} MB (nur beim ersten Mal)",
+			"SUBTITLE_STATUS_LOADING": "Spracherkennung wird gestartet…",
+			"SUBTITLE_STATUS_GPU": "Aktiv, auf der Grafikkarte.",
+			"SUBTITLE_STATUS_CPU": "Aktiv, auf dem Prozessor: Deine Untertitel können verzögert erscheinen.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Dein Mikrofon ist aus: Untertitel zu dem, was du sagst, starten, sobald du es einschaltest.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Dieser Browser kann keine Sprache erkennen: Niemand sieht Untertitel zu dem, was du sagst.",
+			"SUBTITLE_STATUS_FAILED": "Die Spracherkennung wurde mit einem Fehler beendet. Schalte „Untertitel erzeugen“ aus und wieder ein, um es erneut zu versuchen."
 		},
 		"BACKGROUND": {
 			"TITLE": "Hintergrund-Effekte",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Untertitel von ",
 		"DISABLED_BY_ADMIN_TEXT": "Live-Untertitel (vom Administrator deaktiviert)",
-		"ENABLE": "Live-Untertitel aktivieren",
-		"DISABLE": "Live-Untertitel deaktivieren",
-		"DISABLED_BY_ADMIN_TOOLTIP": "Live-Untertitel wurden vom Administrator deaktiviert"
+		"ENABLE": "Untertitel anzeigen",
+		"DISABLE": "Untertitel ausblenden",
+		"DISABLED_BY_ADMIN_TOOLTIP": "Live-Untertitel wurden vom Administrator deaktiviert",
+		"PREPARING": "Untertitel werden vorbereitet…",
+		"PREPARING_PERCENT": "Untertitel werden vorbereitet… {percent} %",
+		"TRANSCRIPT": {
+			"TITLE": "Transkript",
+			"TOGGLE": "Transkript",
+			"WAITING": "Warten auf Sprache…",
+			"HINT": "Was alle sagen, erscheint hier, solange dieses Fenster offen ist oder Untertitel angezeigt werden.",
+			"SHOW_SUBTITLES": "Untertitel auch auf den Videos anzeigen",
+			"JUMP_TO_LATEST": "Zum Neuesten springen"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Raum-Zugangslink kopieren",

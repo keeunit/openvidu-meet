@@ -10,12 +10,13 @@ export enum ComeetStorageKeys {
 	SPATIAL_AUDIO_DEBUG = 'spatialAudioDebug',
 	HOLD_MUSIC = 'holdMusic',
 	NOISE_SUPPRESSION = 'noiseSuppression',
-	NOISE_SUPPRESSION_STRENGTH = 'noiseSuppressionStrength'
+	NOISE_SUPPRESSION_STRENGTH = 'noiseSuppressionStrength',
+	SUBTITLE_GENERATION = 'subtitleGeneration'
 }
 
 /**
  * comeet: persists the preferences of the comeet additions (participant volumes, spatial audio,
- * hold music, noise suppression) through the shared {@link BrowserStorageService} engine. The values
+ * hold music, noise suppression, subtitle generation) through the shared {@link BrowserStorageService} engine. The values
  * stored before 3.10 (under `ovComponents-`) are moved over by `migrateLegacyStorage`.
  */
 @Service()
@@ -95,5 +96,17 @@ export class ComeetStorageService {
 
 	setNoiseSuppressionStrength(db: number): void {
 		this.storage.set(ComeetStorageKeys.NOISE_SUPPRESSION_STRENGTH, db);
+	}
+
+	/**
+	 * Whether this browser transcribes the microphone while someone in the meeting shows subtitles (on by default);
+	 * see MeetingCaptionsService.
+	 */
+	getSubtitleGeneration(): boolean {
+		return this.storage.get<boolean>(ComeetStorageKeys.SUBTITLE_GENERATION) ?? true;
+	}
+
+	setSubtitleGeneration(enabled: boolean): void {
+		this.storage.set(ComeetStorageKeys.SUBTITLE_GENERATION, enabled);
 	}
 }

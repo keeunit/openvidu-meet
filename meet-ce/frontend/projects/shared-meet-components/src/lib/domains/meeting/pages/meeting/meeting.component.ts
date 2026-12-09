@@ -149,7 +149,9 @@ export class MeetingComponent implements OnInit, OnDestroy {
 		this.captionsService.initialize(lkRoom, {
 			maxVisibleCaptions: 3,
 			finalCaptionDuration: 5000,
-			interimCaptionDuration: 3000,
+			// comeet: captions are transcribed in the browser, and on a device without WebGPU an unfinished
+			// caption is updated only every few seconds (see utterance-segmenter.ts); it must not vanish meanwhile.
+			interimCaptionDuration: 10000,
 			showInterimTranscriptions: true
 		});
 

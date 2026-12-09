@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "此浏览器不支持录音。",
 			"HEAD_TRACKING_SEARCHING": "正在寻找你的脸…",
 			"HEAD_TRACKING_ERROR": "摄像头不可用",
-			"SPATIAL_AUDIO_DOCS": "文档"
+			"SPATIAL_AUDIO_DOCS": "文档",
+			"SUBTITLE_GENERATION": "生成字幕",
+			"SUBTITLE_GENERATION_HINT": "当会议中有人显示字幕时，你的浏览器会把你说的话转换为英文字幕发送给对方。",
+			"SUBTITLE_STATUS_DISABLED": "已关闭：没有人能看到你所说内容的字幕。",
+			"SUBTITLE_STATUS_STANDBY": "待命：一旦有人显示字幕便会开始。",
+			"SUBTITLE_STATUS_PREPARING": "正在准备语音识别…",
+			"SUBTITLE_STATUS_DOWNLOADING": "正在下载语音识别：{total} MB 中的 {percent}%（仅首次）",
+			"SUBTITLE_STATUS_LOADING": "正在启动语音识别…",
+			"SUBTITLE_STATUS_GPU": "运行中，使用显卡。",
+			"SUBTITLE_STATUS_CPU": "运行中，使用处理器：你的字幕可能会有延迟。",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "你的麦克风已关闭：打开后便会开始生成你所说内容的字幕。",
+			"SUBTITLE_STATUS_UNSUPPORTED": "此浏览器无法识别语音：没有人能看到你所说内容的字幕。",
+			"SUBTITLE_STATUS_FAILED": "语音识别因错误而停止。请关闭再重新打开“生成字幕”以重试。"
 		},
 		"BACKGROUND": {
 			"TITLE": "背景效果",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "字幕来自 ",
 		"DISABLED_BY_ADMIN_TEXT": "实时字幕（已被管理员禁用）",
-		"ENABLE": "启用实时字幕",
-		"DISABLE": "禁用实时字幕",
-		"DISABLED_BY_ADMIN_TOOLTIP": "实时字幕已被管理员禁用"
+		"ENABLE": "显示字幕",
+		"DISABLE": "隐藏字幕",
+		"DISABLED_BY_ADMIN_TOOLTIP": "实时字幕已被管理员禁用",
+		"PREPARING": "正在准备字幕…",
+		"PREPARING_PERCENT": "正在准备字幕… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "文字记录",
+			"TOGGLE": "文字记录",
+			"WAITING": "等待发言…",
+			"HINT": "此面板打开或显示字幕时，每个人说的话都会显示在这里。",
+			"SHOW_SUBTITLES": "同时在视频上显示字幕",
+			"JUMP_TO_LATEST": "跳到最新"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "复制房间访问链接",

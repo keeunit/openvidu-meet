@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "La grabación no está disponible en este navegador.",
 			"HEAD_TRACKING_SEARCHING": "Buscando tu cara…",
 			"HEAD_TRACKING_ERROR": "Cámara no disponible",
-			"SPATIAL_AUDIO_DOCS": "Documentación"
+			"SPATIAL_AUDIO_DOCS": "Documentación",
+			"SUBTITLE_GENERATION": "Generación de subtítulos",
+			"SUBTITLE_GENERATION_HINT": "Mientras alguien en la reunión muestre subtítulos, tu navegador convierte lo que dices en subtítulos en inglés para esa persona.",
+			"SUBTITLE_STATUS_DISABLED": "Desactivada: nadie ve subtítulos de lo que dices.",
+			"SUBTITLE_STATUS_STANDBY": "En espera: empieza en cuanto alguien muestre subtítulos.",
+			"SUBTITLE_STATUS_PREPARING": "Preparando el reconocimiento de voz…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Descargando el reconocimiento de voz: {percent} % de {total} MB (solo la primera vez)",
+			"SUBTITLE_STATUS_LOADING": "Iniciando el reconocimiento de voz…",
+			"SUBTITLE_STATUS_GPU": "Activa, en la tarjeta gráfica.",
+			"SUBTITLE_STATUS_CPU": "Activa, en el procesador: tus subtítulos pueden llegar con retraso.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Tu micrófono está apagado: los subtítulos de lo que dices empiezan en cuanto lo enciendas.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Este navegador no puede reconocer la voz: nadie ve subtítulos de lo que dices.",
+			"SUBTITLE_STATUS_FAILED": "El reconocimiento de voz se detuvo por un error. Desactiva y vuelve a activar la generación de subtítulos para intentarlo de nuevo."
 		},
 		"BACKGROUND": {
 			"TITLE": "Efectos de fondo",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Subtítulo de ",
 		"DISABLED_BY_ADMIN_TEXT": "Subtítulos en directo (deshabilitados por el administrador)",
-		"ENABLE": "Activar subtítulos en directo",
-		"DISABLE": "Desactivar subtítulos en directo",
-		"DISABLED_BY_ADMIN_TOOLTIP": "Los subtítulos en directo están deshabilitados por el administrador"
+		"ENABLE": "Mostrar subtítulos",
+		"DISABLE": "Ocultar subtítulos",
+		"DISABLED_BY_ADMIN_TOOLTIP": "Los subtítulos en directo están deshabilitados por el administrador",
+		"PREPARING": "Preparando subtítulos…",
+		"PREPARING_PERCENT": "Preparando subtítulos… {percent} %",
+		"TRANSCRIPT": {
+			"TITLE": "Transcripción",
+			"TOGGLE": "Transcripción",
+			"WAITING": "Esperando a que alguien hable…",
+			"HINT": "Lo que dice cada participante aparece aquí mientras este panel está abierto o se muestran los subtítulos.",
+			"SHOW_SUBTITLES": "Mostrar también los subtítulos en los vídeos",
+			"JUMP_TO_LATEST": "Ir a lo más reciente"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Copiar el enlace de acceso",

@@ -1,6 +1,7 @@
 /** The icons the meeting code shows in the `material-symbols-outlined` font. */
 export const MEETING_MATERIAL_SYMBOLS = [
-	// comeet: graphic_eq, music_note, noise_control_off and spatial_audio (settings panel additions)
+	// comeet: graphic_eq, music_note, noise_control_off and spatial_audio (settings panel additions), transcribe
+	// (transcript panel)
 	'add_moderator',
 	'add_reaction',
 	'background_replace',
@@ -25,6 +26,7 @@ export const MEETING_MATERIAL_SYMBOLS = [
 	'spatial_audio',
 	'stop_screen_share',
 	'subtitles',
+	'transcribe',
 	'videocam',
 	'videocam_off',
 	'volume_off',

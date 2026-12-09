@@ -6,7 +6,10 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LanguageService } from '../../../../../../shared/services/i18n/language.service';
+import type { TranslateParams } from '../../../../../../shared/services/i18n/translate.service';
 import { MeetingMaterialSymbol } from '../../../../icons/meeting-material-symbols';
+import { MeetingCaptionsService } from '../../../../services/meeting-captions.service';
+import { MeetingContextService } from '../../../../services/meeting-context.service';
 import { CustomDevice } from '../../../models/device.model';
 import { LangOption } from '../../../models/lang.model';
 import { PanelSettingsOptions, PanelType } from '../../../models/panel.model';
@@ -31,6 +34,14 @@ import {
 
 /** comeet: the microphone test stops recording on its own after this many seconds. */
 const MIC_TEST_MAX_S = 60;
+const MEGABYTE = 1_000_000;
+
+/** comeet: what the subtitle generation of this browser is doing, as a translated line. */
+interface SubtitleStatusLine {
+	key: string;
+	params?: TranslateParams;
+	error?: boolean;
+}
 
 interface SettingsTab {
 	option: PanelSettingsOptions;
@@ -90,6 +101,47 @@ export class SettingsPanelComponent implements OnDestroy {
 	protected readonly noiseStrengthLabel = computed(() => {
 		const db = this.noiseSuppression.strength();
 		return db >= 100 ? null : `${db} dB`;
+	});
+
+	/** comeet: subtitle generation, offered in rooms with captions. */
+	protected readonly subtitles = inject(MeetingCaptionsService);
+	private readonly meetingContext = inject(MeetingContextService);
+	protected readonly showSubtitleSettings = computed(() => this.meetingContext.meetingUI().showCaptionsControls);
+	protected readonly subtitleStatus = computed<SubtitleStatusLine>(() => {
+		if (!this.subtitles.generationEnabled()) return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_DISABLED' };
+
+		const state = this.subtitles.transcriptionState();
+
+		switch (state.phase) {
+			case 'off':
+				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_STANDBY' };
+			case 'downloading':
+				return state.totalBytes > 0
+					? {
+							key: 'PANEL.SETTINGS.SUBTITLE_STATUS_DOWNLOADING',
+							params: {
+								percent: Math.floor((100 * state.loadedBytes) / state.totalBytes),
+								total: Math.round(state.totalBytes / MEGABYTE)
+							}
+						}
+					: { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_PREPARING' };
+			case 'loading':
+				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_LOADING' };
+			case 'running':
+				if (!this.subtitles.isMicrophoneTranscribed())
+					return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_MICROPHONE_OFF' };
+
+				return {
+					key:
+						state.device === 'webgpu'
+							? 'PANEL.SETTINGS.SUBTITLE_STATUS_GPU'
+							: 'PANEL.SETTINGS.SUBTITLE_STATUS_CPU'
+				};
+			case 'unsupported':
+				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_UNSUPPORTED', error: true };
+			case 'failed':
+				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_FAILED', error: true };
+		}
 	});
 
 	protected setNoiseStrength(index: number | string): void {

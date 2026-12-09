@@ -7,6 +7,8 @@ import { MeetingSettingsExtensionsComponent } from '../../customization/meeting-
 import { MeetingToolbarExtraButtonsComponent } from '../../customization/meeting-toolbar-extra-buttons/meeting-toolbar-extra-buttons.component';
 import { MeetingToolbarLeaveButtonComponent } from '../../customization/meeting-toolbar-leave-button/meeting-toolbar-leave-button.component';
 import { MeetingToolbarMoreOptionsMenuComponent } from '../../customization/meeting-toolbar-more-options-menu/meeting-toolbar-more-options-menu.component';
+import { MeetingToolbarTranscriptButtonComponent } from '../../customization/meeting-toolbar-transcript-button/meeting-toolbar-transcript-button.component';
+import { MeetingTranscriptPanelComponent } from '../../customization/meeting-transcript-panel/meeting-transcript-panel.component';
 import { WaitingParticipantsNoticeComponent } from '../../waiting-participants/waiting-participants-notice/waiting-participants-notice.component';
 import { WaitingParticipantsPanelSectionComponent } from '../../waiting-participants/waiting-participants-panel-section/waiting-participants-panel-section.component';
 import { WaitingParticipantsStatusChipComponent } from '../../waiting-participants/waiting-participants-status-chip/waiting-participants-status-chip.component';
@@ -24,6 +26,8 @@ import { MeetingComponent } from '../meeting/meeting.component';
 		MeetingParticipantsPanelActionsComponent,
 		MeetingCustomLayoutComponent,
 		MeetingToolbarMoreOptionsMenuComponent,
+		MeetingToolbarTranscriptButtonComponent,
+		MeetingTranscriptPanelComponent,
 		MeetingSettingsExtensionsComponent,
 		MeetingWaitingScreensComponent,
 		WaitingParticipantsPanelSectionComponent,
@@ -35,6 +39,8 @@ import { MeetingComponent } from '../meeting/meeting.component';
 			<ov-meeting-toolbar-leave-button />
 			<ov-meeting-toolbar-extra-buttons />
 			<ov-meeting-toolbar-more-options-menu />
+			<ov-meeting-toolbar-transcript-button />
+			<ov-meeting-transcript-panel />
 			<ov-meeting-invite-panel />
 			<ov-meeting-participant-item />
 			<ov-meeting-participants-panel-actions />

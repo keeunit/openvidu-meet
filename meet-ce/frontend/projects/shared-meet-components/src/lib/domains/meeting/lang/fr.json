@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "L'enregistrement n'est pas disponible dans ce navigateur.",
 			"HEAD_TRACKING_SEARCHING": "Recherche de votre visage…",
 			"HEAD_TRACKING_ERROR": "Caméra indisponible",
-			"SPATIAL_AUDIO_DOCS": "Documentation"
+			"SPATIAL_AUDIO_DOCS": "Documentation",
+			"SUBTITLE_GENERATION": "Génération des sous-titres",
+			"SUBTITLE_GENERATION_HINT": "Tant que quelqu'un dans la réunion affiche les sous-titres, votre navigateur transforme ce que vous dites en sous-titres anglais pour cette personne.",
+			"SUBTITLE_STATUS_DISABLED": "Désactivée : personne ne voit de sous-titres de ce que vous dites.",
+			"SUBTITLE_STATUS_STANDBY": "En attente : démarre dès que quelqu'un affiche les sous-titres.",
+			"SUBTITLE_STATUS_PREPARING": "Préparation de la reconnaissance vocale…",
+			"SUBTITLE_STATUS_DOWNLOADING": "Téléchargement de la reconnaissance vocale : {percent} % de {total} Mo (la première fois seulement)",
+			"SUBTITLE_STATUS_LOADING": "Démarrage de la reconnaissance vocale…",
+			"SUBTITLE_STATUS_GPU": "Active, sur la carte graphique.",
+			"SUBTITLE_STATUS_CPU": "Active, sur le processeur : vos sous-titres peuvent arriver avec du retard.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "Votre micro est coupé : les sous-titres de ce que vous dites démarrent dès que vous l'activez.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Ce navigateur ne peut pas reconnaître la voix : personne ne voit de sous-titres de ce que vous dites.",
+			"SUBTITLE_STATUS_FAILED": "La reconnaissance vocale s'est arrêtée sur une erreur. Désactivez puis réactivez la génération des sous-titres pour réessayer."
 		},
 		"BACKGROUND": {
 			"TITLE": "Effets de fond",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Sous-titre de ",
 		"DISABLED_BY_ADMIN_TEXT": "Sous-titres en direct (désactivés par l'administrateur)",
-		"ENABLE": "Activer les sous-titres en direct",
-		"DISABLE": "Désactiver les sous-titres en direct",
-		"DISABLED_BY_ADMIN_TOOLTIP": "Les sous-titres en direct sont désactivés par l'administrateur"
+		"ENABLE": "Afficher les sous-titres",
+		"DISABLE": "Masquer les sous-titres",
+		"DISABLED_BY_ADMIN_TOOLTIP": "Les sous-titres en direct sont désactivés par l'administrateur",
+		"PREPARING": "Préparation des sous-titres…",
+		"PREPARING_PERCENT": "Préparation des sous-titres… {percent} %",
+		"TRANSCRIPT": {
+			"TITLE": "Transcription",
+			"TOGGLE": "Transcription",
+			"WAITING": "En attente de parole…",
+			"HINT": "Ce que dit chaque participant apparaît ici tant que ce panneau est ouvert ou que les sous-titres sont affichés.",
+			"SHOW_SUBTITLES": "Afficher aussi les sous-titres sur les vidéos",
+			"JUMP_TO_LATEST": "Aller au plus récent"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Copier le lien d'accès à la salle",

@@ -173,7 +173,19 @@
 			"MIC_TEST_UNSUPPORTED": "A gravação não está disponível neste navegador.",
 			"HEAD_TRACKING_SEARCHING": "Procurando seu rosto…",
 			"HEAD_TRACKING_ERROR": "Câmera indisponível",
-			"SPATIAL_AUDIO_DOCS": "Documentação"
+			"SPATIAL_AUDIO_DOCS": "Documentação",
+			"SUBTITLE_GENERATION": "Geração de legendas",
+			"SUBTITLE_GENERATION_HINT": "Enquanto alguém na reunião mostrar legendas, o seu navegador transforma o que diz em legendas em inglês para essa pessoa.",
+			"SUBTITLE_STATUS_DISABLED": "Desativada: ninguém vê legendas do que diz.",
+			"SUBTITLE_STATUS_STANDBY": "Em espera: começa assim que alguém mostrar legendas.",
+			"SUBTITLE_STATUS_PREPARING": "A preparar o reconhecimento de voz…",
+			"SUBTITLE_STATUS_DOWNLOADING": "A transferir o reconhecimento de voz: {percent}% de {total} MB (apenas da primeira vez)",
+			"SUBTITLE_STATUS_LOADING": "A iniciar o reconhecimento de voz…",
+			"SUBTITLE_STATUS_GPU": "Ativa, na placa gráfica.",
+			"SUBTITLE_STATUS_CPU": "Ativa, no processador: as suas legendas podem chegar com atraso.",
+			"SUBTITLE_STATUS_MICROPHONE_OFF": "O seu microfone está desligado: as legendas do que diz começam assim que o ligar.",
+			"SUBTITLE_STATUS_UNSUPPORTED": "Este navegador não consegue reconhecer voz: ninguém vê legendas do que diz.",
+			"SUBTITLE_STATUS_FAILED": "O reconhecimento de voz parou devido a um erro. Desative e volte a ativar a geração de legendas para tentar novamente."
 		},
 		"BACKGROUND": {
 			"TITLE": "Efeitos de fundo",
@@ -363,9 +375,19 @@
 	"CAPTIONS": {
 		"ARIA_FROM": "Legenda de ",
 		"DISABLED_BY_ADMIN_TEXT": "Legendas em direto (desativadas pelo administrador)",
-		"ENABLE": "Ativar legendas em direto",
-		"DISABLE": "Desativar legendas em direto",
-		"DISABLED_BY_ADMIN_TOOLTIP": "As legendas em direto estão desativadas pelo administrador"
+		"ENABLE": "Mostrar legendas",
+		"DISABLE": "Ocultar legendas",
+		"DISABLED_BY_ADMIN_TOOLTIP": "As legendas em direto estão desativadas pelo administrador",
+		"PREPARING": "A preparar as legendas…",
+		"PREPARING_PERCENT": "A preparar as legendas… {percent}%",
+		"TRANSCRIPT": {
+			"TITLE": "Transcrição",
+			"TOGGLE": "Transcrição",
+			"WAITING": "À espera de que alguém fale…",
+			"HINT": "O que cada participante diz aparece aqui enquanto este painel estiver aberto ou as legendas estiverem visíveis.",
+			"SHOW_SUBTITLES": "Mostrar também as legendas nos vídeos",
+			"JUMP_TO_LATEST": "Ir para o mais recente"
+		}
 	},
 	"COPY_LINK": {
 		"TOOLTIP": "Copiar a ligação de acesso à sala",

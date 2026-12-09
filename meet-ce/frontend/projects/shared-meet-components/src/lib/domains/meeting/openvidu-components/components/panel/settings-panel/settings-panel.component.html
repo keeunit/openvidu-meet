@@ -124,6 +124,37 @@
 							<audio id="mic-test-playback" controls autoplay [src]="micTestUrl()"></audio>
 						}
 					</section>
+					@if (showSubtitleSettings()) {
+						<!-- comeet: transcription of the microphone for the live subtitles -->
+						<section class="settings-section comeet-section subtitle-generation">
+							<div class="comeet-row">
+								<mat-icon class="material-symbols-outlined">subtitles</mat-icon>
+								<div class="comeet-row-text">
+									<span class="settings-section-title">{{
+										'PANEL.SETTINGS.SUBTITLE_GENERATION' | translate
+									}}</span>
+									<span class="settings-hint">{{
+										'PANEL.SETTINGS.SUBTITLE_GENERATION_HINT' | translate
+									}}</span>
+								</div>
+								<mat-slide-toggle
+									id="subtitle-generation-toggle"
+									[checked]="subtitles.generationEnabled()"
+									(change)="subtitles.setGenerationEnabled($event.checked)"
+									[attr.aria-label]="'PANEL.SETTINGS.SUBTITLE_GENERATION' | translate"
+								/>
+							</div>
+							@let status = subtitleStatus();
+							<p
+								class="settings-hint"
+								id="subtitle-generation-status"
+								[class.error]="status.error"
+								role="status"
+							>
+								{{ status.key | translate: status.params }}
+							</p>
+						</section>
+					}
 				}
 			}
 			@case (settingsOptions.LAYOUT) {
