@@ -27,6 +27,7 @@ import {
 	TextMatchMode
 } from '@openvidu-meet/typings';
 import { merge } from 'rxjs';
+import { ComeetRoomPresenceComponent } from '../../../../shared/components/comeet-room-presence/comeet-room-presence.component';
 import { ListFilterControls } from '../../../../shared/models/list-filter-controls';
 import { ListSelection } from '../../../../shared/models/list-selection';
 import { ListUrlParams } from '../../../../shared/models/list-url-state';
@@ -137,6 +138,7 @@ export const ROOM_FILTER_URL_PARAMS: ListUrlParams<RoomTableFilter> = {
 		MatSortModule,
 		DatePipe,
 		SkeletonRowsComponent,
+		ComeetRoomPresenceComponent,
 		TranslatePipe
 	],
 	templateUrl: './rooms-lists.component.html',

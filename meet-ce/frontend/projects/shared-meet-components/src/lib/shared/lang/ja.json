@@ -84,5 +84,9 @@
     "LABEL": "主な数値",
     "NEXT": "次:",
     "SHARE": "{unit}の{percent}%"
+  },
+  "COMEET_PRESENCE": {
+    "IN_ROOM": "現在ルームにいる人:",
+    "EMPTY": "まだ誰もルームにいません"
   }
 }

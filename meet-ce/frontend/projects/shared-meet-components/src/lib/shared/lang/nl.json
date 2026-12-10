@@ -84,5 +84,9 @@
     "LABEL": "Kerncijfers",
     "NEXT": "Eerstvolgende:",
     "SHARE": "{percent}% van de {unit}"
+  },
+  "COMEET_PRESENCE": {
+    "IN_ROOM": "Nu in de ruimte:",
+    "EMPTY": "Er is nog niemand in de ruimte"
   }
 }

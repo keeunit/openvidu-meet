@@ -1,4 +1,5 @@
 export * from './breadcrumb/breadcrumb.component';
+export * from './comeet-room-presence/comeet-room-presence.component';
 export * from './dialogs/confirm-dialog/confirm-dialog.component';
 export * from './error/error.component';
 export * from './language-selector/language-selector.component';
