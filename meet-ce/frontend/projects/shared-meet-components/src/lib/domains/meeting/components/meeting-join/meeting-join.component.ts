@@ -6,8 +6,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ComeetRoomPresenceComponent } from '../../../../shared/components/comeet-room-presence/comeet-room-presence.component';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { ShareRoomAccessLinkComponent } from '../../components/share-room-access-link/share-room-access-link.component';
+import { MeetingContextService } from '../../services/meeting-context.service';
 import { MeetingEntryFlowService } from '../../services/meeting-entry-flow.service';
 import { MeetingJoinService } from '../../services/meeting-join.service';
 
@@ -28,6 +30,7 @@ import { MeetingJoinService } from '../../services/meeting-join.service';
 		MatIconModule,
 		MatTooltipModule,
 		ShareRoomAccessLinkComponent,
+		ComeetRoomPresenceComponent,
 		TranslatePipe
 	]
 })
@@ -36,6 +39,7 @@ export class MeetingJoinComponent {
 	private readonly entryFlow = inject(MeetingEntryFlowService);
 
 	protected roomName = this.joinService.roomName;
+	protected roomId = inject(MeetingContextService).roomId;
 	protected roomClosed = this.joinService.roomClosed;
 	protected canJoinMeeting = this.joinService.canJoinMeeting;
 	protected asksToJoin = this.joinService.asksToJoin;

@@ -84,5 +84,9 @@
     "LABEL": "关键数据",
     "NEXT": "下一个：",
     "SHARE": "占{unit}的 {percent}%"
+  },
+  "COMEET_PRESENCE": {
+    "IN_ROOM": "当前在房间中：",
+    "EMPTY": "房间里还没有人"
   }
 }

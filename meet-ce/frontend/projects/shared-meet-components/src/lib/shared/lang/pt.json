@@ -84,5 +84,9 @@
     "LABEL": "Números principais",
     "NEXT": "Próxima:",
     "SHARE": "{percent}% de {unit}"
+  },
+  "COMEET_PRESENCE": {
+    "IN_ROOM": "Na sala agora:",
+    "EMPTY": "Ainda não há ninguém na sala"
   }
 }

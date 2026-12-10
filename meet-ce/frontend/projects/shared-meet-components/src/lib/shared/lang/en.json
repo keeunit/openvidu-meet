@@ -84,5 +84,9 @@
     "LABEL": "Key figures",
     "NEXT": "Next:",
     "SHARE": "{percent}% of {unit}"
+  },
+  "COMEET_PRESENCE": {
+    "IN_ROOM": "In the room now:",
+    "EMPTY": "Nobody is in the room yet"
   }
 }

@@ -30,6 +30,11 @@
 		margin-bottom: var(--ov-meet-spacing-sm);
 	}
 
+	.room-presence {
+		display: flex;
+		justify-content: center;
+	}
+
 	.room-info {
 		flex: 1;
 		.room-title {

@@ -12,6 +12,9 @@
 					</span>
 				}
 			</div>
+			@if (roomId(); as id) {
+				<ov-comeet-room-presence class="room-presence" [roomId]="id" />
+			}
 		</div>
 
 		<!-- Action Cards Grid -->
