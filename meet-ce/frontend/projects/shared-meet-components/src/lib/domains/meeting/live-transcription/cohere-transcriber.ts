@@ -122,7 +122,7 @@ export class CohereTranscriber {
 			this.tokenizer.id('<|startofcontext|>'),
 			this.tokenizer.id('<|startoftranscript|>'),
 			this.tokenizer.id('<|pnc|>'),
-			this.tokenizer.id('<|verbatim|>'),
+			this.tokenizer.id('<|clean|>'),
 			// The slot where the model would otherwise name the language it hears (as earshot does).
 			this.tokenizer.id(`<|${this.language}|>`)
 		];
