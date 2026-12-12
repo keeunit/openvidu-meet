@@ -1,4 +1,5 @@
-import type { TranscriberSources } from './cohere-transcriber';
+import type { CaptionStatsWindow } from './caption-stats';
+import type { TranscriberSetup, TranscriberSources } from './cohere-transcriber';
 import type { TranscriptionDevice } from './model-store';
 import type { SegmentText } from './utterance-segmenter';
 
@@ -35,6 +36,8 @@ export type ToTranscriptionWorker =
 export type FromTranscriptionWorker =
 	/** Model bytes downloaded so far: once all are here, the model is being started. */
 	| { type: 'progress'; loadedBytes: number; totalBytes: number }
-	| { type: 'ready'; device: TranscriptionDevice }
+	| { type: 'ready'; device: TranscriptionDevice; setup: TranscriberSetup }
 	| { type: 'text'; segment: SegmentText }
+	/** What transcribing cost since the last report (sent only when something was transcribed). */
+	| { type: 'stats'; window: CaptionStatsWindow }
 	| { type: 'error'; message: string };

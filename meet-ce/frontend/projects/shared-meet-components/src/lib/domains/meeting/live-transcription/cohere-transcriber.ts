@@ -33,6 +33,29 @@ export interface TranscriberSources {
 	modelHeaders: Record<string, string>;
 }
 
+/** How the model was started on this device (comeet reports it with the caption performance). */
+export interface TranscriberSetup {
+	device: TranscriptionDevice;
+	/** The encoder that runs: encoder-fp16.onnx or encoder.onnx. */
+	encoder: string;
+	/** The hand-written WebGPU decoder, or ONNX Runtime's on WebGPU or WebAssembly. */
+	decoder: 'webgpu' | 'onnx-webgpu' | 'onnx-wasm';
+	/** The GPU as the browser names it, empty without WebGPU. */
+	gpu: string;
+	/** WebAssembly threads. */
+	threads: number;
+	/** From the start of loading (download included) until the model was ready, in ms. */
+	loadMs: number;
+}
+
+/** The text of one stretch of audio and what it cost. */
+export interface Transcription {
+	text: string;
+	encoderMs: number;
+	decoderMs: number;
+	tokens: number;
+}
+
 /** Model bytes downloaded so far, and in all. */
 export type LoadProgress = (loadedBytes: number, totalBytes: number) => void;
 
@@ -41,14 +64,18 @@ type Decoder = GpuDecoder | ort.InferenceSession;
 
 export class CohereTranscriber {
 	private constructor(
-		/** Where the model runs. */
-		readonly device: TranscriptionDevice,
+		readonly setup: TranscriberSetup,
 		private readonly melExtractor: LogMelExtractor,
 		private readonly tokenizer: Tokenizer,
 		private readonly encoder: ort.InferenceSession,
 		private readonly decoder: Decoder,
 		private readonly language: string
 	) {}
+
+	/** Where the model runs. */
+	get device(): TranscriptionDevice {
+		return this.setup.device;
+	}
 
 	/**
 	 * Downloads (or reads from Cache Storage) and starts the model: on WebGPU if it works here, else on WebAssembly.
@@ -59,6 +86,7 @@ export class CohereTranscriber {
 		language: string,
 		onProgress: LoadProgress
 	): Promise<CohereTranscriber> {
+		const started = performance.now();
 		ort.env.logLevel = 'error'; // the graphs carry harmless unused-initializer warnings
 		ort.env.wasm.wasmPaths = {
 			mjs: `${sources.runtimeUrl}${ORT_RUNTIME}.mjs`,
@@ -80,11 +108,20 @@ export class CohereTranscriber {
 		const melExtractor = new LogMelExtractor(new Float32Array(melFilters));
 		const tokenizer = new Tokenizer(tokenizerJson);
 		const gpu = 'gpu' in navigator ? await navigator.gpu.requestAdapter().catch(() => null) : null;
+		const setup = (device: TranscriptionDevice, encoder: string, decoder: Decoder): TranscriberSetup => ({
+			device,
+			encoder,
+			decoder: decoder instanceof GpuDecoder ? 'webgpu' : device === 'webgpu' ? 'onnx-webgpu' : 'onnx-wasm',
+			gpu: gpu ? [gpu.info.vendor, gpu.info.architecture, gpu.info.description].filter(Boolean).join(' ') : '',
+			threads: ort.env.wasm.numThreads ?? 1,
+			loadMs: Math.round(performance.now() - started)
+		});
 
 		if (gpu) {
 			try {
-				const { encoder, decoder } = await loadOnGpu(manifest, gpu, download);
-				return new CohereTranscriber('webgpu', melExtractor, tokenizer, encoder, decoder, language);
+				const { encoder, encoderFile, decoder } = await loadOnGpu(manifest, gpu, download);
+				const ready = setup('webgpu', encoderFile, decoder);
+				return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language);
 			} catch (error) {
 				console.warn('Speech recognition could not start on WebGPU, using WebAssembly', error);
 			}
@@ -93,14 +130,17 @@ export class CohereTranscriber {
 		const bytes = await download(pickModelFiles(manifest, null).files);
 		const encoder = await createSession('encoder.onnx', bytes, sessionOptions('wasm', []));
 		const decoder = await createSession('decoder.onnx', bytes, sessionOptions('wasm', []));
-		return new CohereTranscriber('wasm', melExtractor, tokenizer, encoder, decoder, language);
+		const ready = setup('wasm', 'encoder.onnx', decoder);
+		return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language);
 	}
 
 	/** The text spoken in a stretch of 16 kHz mono audio (at most ~35 s). */
-	async transcribe(audio: Float32Array): Promise<string> {
+	async transcribe(audio: Float32Array): Promise<Transcription> {
+		const started = performance.now();
 		const { features, frames } = this.melExtractor.extract(audio);
 		const input = new ort.Tensor('float32', features, [1, frames, N_MELS]);
 		const encoded = await this.encoder.run({ features: input }, ['cross_k', 'cross_v']);
+		const encodedAt = performance.now();
 		const crossK = encoded['cross_k'];
 		const crossV = encoded['cross_v'];
 		let tokens: number[];
@@ -115,7 +155,12 @@ export class CohereTranscriber {
 			crossV.dispose();
 		}
 
-		return this.tokenizer.decode(tokens).trim();
+		return {
+			text: this.tokenizer.decode(tokens).trim(),
+			encoderMs: encodedAt - started,
+			decoderMs: performance.now() - encodedAt,
+			tokens: tokens.length
+		};
 	}
 
 	private prompt(): number[] {
@@ -203,12 +248,13 @@ async function loadOnGpu(
 	manifest: ModelManifest,
 	gpu: GPUAdapter,
 	download: (files: string[]) => Promise<ModelBytes>
-): Promise<{ encoder: ort.InferenceSession; decoder: Decoder }> {
+): Promise<{ encoder: ort.InferenceSession; encoderFile: string; decoder: Decoder }> {
 	const { encoderFile, customDecoder, files } = pickModelFiles(manifest, gpu);
 	const bytes = await download(files);
 	// Cross-attention K/V stay on the GPU for the decoder.
 	const encoderOptions = sessionOptions('webgpu', ['cross_k', 'cross_v']);
 	let encoder: ort.InferenceSession;
+	let usedEncoder = encoderFile;
 
 	try {
 		encoder = await createSession(encoderFile, bytes, encoderOptions);
@@ -218,6 +264,7 @@ async function loadOnGpu(
 		console.warn('The fp16 speech encoder failed on this GPU, using the fp32 one', error);
 		const fp32Bytes = await download(withExternalData(manifest, 'encoder.onnx'));
 		encoder = await createSession('encoder.onnx', fp32Bytes, encoderOptions);
+		usedEncoder = 'encoder.onnx';
 	}
 
 	const cacheOutputs = [...Array(MAX_LAYERS).keys()].flatMap((layer) => [`present_k_${layer}`, `present_v_${layer}`]);
@@ -228,15 +275,16 @@ async function loadOnGpu(
 			sessionOptions('webgpu', cacheOutputs)
 		);
 
-	if (!customDecoder) return { encoder, decoder: await loadOrtDecoder() };
+	if (!customDecoder) return { encoder, encoderFile: usedEncoder, decoder: await loadOrtDecoder() };
 
 	try {
 		const meta = JSON.parse(new TextDecoder().decode(bytes['decoder.json'])) as DecoderMeta;
 		const device = (await ort.env.webgpu.device) as GPUDevice;
-		return { encoder, decoder: await GpuDecoder.create(device, meta, bytes['decoder.bin'].buffer, MAX_TOKENS) };
+		const decoder = await GpuDecoder.create(device, meta, bytes['decoder.bin'].buffer, MAX_TOKENS);
+		return { encoder, encoderFile: usedEncoder, decoder };
 	} catch (error) {
 		console.warn("The WebGPU speech decoder failed on this GPU, using ONNX Runtime's", error);
-		return { encoder, decoder: await loadOrtDecoder() };
+		return { encoder, encoderFile: usedEncoder, decoder: await loadOrtDecoder() };
 	}
 }
 
