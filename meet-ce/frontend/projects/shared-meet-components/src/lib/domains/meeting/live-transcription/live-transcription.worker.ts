@@ -1,9 +1,13 @@
 // comeet: the live captions worker. It runs Cohere Transcribe 2 Nano on the local microphone, off the page's thread:
 // the capture worklet posts the microphone's audio straight here, and only caption text goes back to the page.
+import { CaptionStats } from './caption-stats';
 import { CohereTranscriber } from './cohere-transcriber';
 import type { FromTranscriptionWorker, ToTranscriptionWorker } from './live-transcription.model';
 import { SAMPLE_RATE } from './log-mel';
 import { CPU_PROFILE, GPU_PROFILE, UtteranceSegmenter } from './utterance-segmenter';
+
+/** How often what transcribing cost is reported to the page (for comeet's caption performance page). */
+const STATS_EVERY_MS = 60_000;
 
 let segmenter: UtteranceSegmenter | undefined;
 
@@ -28,13 +32,24 @@ async function start(
 		const transcriber = await CohereTranscriber.load(sources, language, (loadedBytes, totalBytes) =>
 			post({ type: 'progress', loadedBytes, totalBytes })
 		);
+		const stats = new CaptionStats();
 		segmenter = new UtteranceSegmenter(
-			(pcm) => transcriber.transcribe(pcm),
+			async (pcm) => {
+				const started = performance.now();
+				const transcription = await transcriber.transcribe(pcm);
+				stats.add(pcm.length / SAMPLE_RATE, transcription, performance.now() - started);
+				return transcription.text;
+			},
 			transcriber.device === 'webgpu' ? GPU_PROFILE : CPU_PROFILE,
 			(segment) => post({ type: 'text', segment }),
 			(error) => post({ type: 'error', message: errorMessage(error) })
 		);
-		post({ type: 'ready', device: transcriber.device });
+		post({ type: 'ready', device: transcriber.device, setup: transcriber.setup });
+		setInterval(() => {
+			const taken = stats.take();
+
+			if (taken) post({ type: 'stats', window: taken });
+		}, STATS_EVERY_MS);
 		// Audio that arrived while the model was loading is dropped: nobody waits for captions of it.
 		const resample = createResampler(sampleRate);
 		audio.onmessage = ({ data: pcm }: MessageEvent<Float32Array>) => segmenter!.ingest(resample(pcm));

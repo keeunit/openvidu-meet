@@ -3,6 +3,7 @@ import type { ILogger } from '../../../shared/models/logger.model';
 import { AssetsService } from '../../../shared/services/assets.service';
 import { LoggerService } from '../../../shared/services/logger.service';
 import { TokenStorageService } from '../../../shared/services/token-storage.service';
+import { ComeetCaptionReport } from '../live-transcription/comeet-caption-report';
 import type {
 	FromTranscriptionWorker,
 	LiveTranscriptionState,
@@ -93,6 +94,7 @@ export class LiveTranscriptionService {
 	private context?: AudioContext;
 	private node?: AudioWorkletNode;
 	private worker?: Worker;
+	private report?: ComeetCaptionReport;
 	private source?: MediaStreamAudioSourceNode;
 	private capturedTrack?: MediaStreamTrack;
 	private watchedTrack?: LocalAudioTrack;
@@ -116,6 +118,7 @@ export class LiveTranscriptionService {
 
 		this.room = room;
 		this.onCaption = onCaption;
+		this.report = new ComeetCaptionReport(room.name, () => this.tokens.getAccessToken());
 		this.context = new AudioContext();
 		void this.context.resume();
 		this._state.set({ phase: 'downloading', loadedBytes: 0, totalBytes: 0 });
@@ -183,8 +186,12 @@ export class LiveTranscriptionService {
 			}
 
 			case 'ready':
-				this.log.d(`Live captions run on ${message.device}`);
+				this.log.d(`Live captions run on ${message.device}`, message.setup);
 				this._state.set({ phase: 'running', device: message.device });
+				this.report?.ready(message.setup);
+				break;
+			case 'stats':
+				this.report?.send(message.window);
 				break;
 			case 'text':
 				this.onCaption?.({ ...message.segment, trackId: this.trackId });
@@ -245,7 +252,8 @@ export class LiveTranscriptionService {
 		this.node?.disconnect();
 		void this.context?.close().catch(() => {});
 		this.worker?.terminate();
-		this.room = this.onCaption = this.context = this.node = this.worker = undefined;
+		this.report?.stop();
+		this.room = this.onCaption = this.context = this.node = this.worker = this.report = undefined;
 		this.source = this.capturedTrack = undefined;
 		this._microphoneOn.set(false);
 	}
