@@ -29,6 +29,8 @@ export interface TranscriberSources {
 	assetsUrl: string;
 	/** onnxruntime-web's WebAssembly runtime. */
 	runtimeUrl: string;
+	/** Request headers for manifest.json and the weights (comeet serves the model only to signed-in users). */
+	modelHeaders: Record<string, string>;
 }
 
 /** Model bytes downloaded so far, and in all. */
@@ -69,12 +71,12 @@ export class CohereTranscriber {
 			: 1;
 
 		const [manifest, melFilters, tokenizerJson] = await Promise.all([
-			fetchJson<ModelManifest>(`${sources.modelUrl}manifest.json`),
+			fetchJson<ModelManifest>(`${sources.modelUrl}manifest.json`, sources.modelHeaders),
 			fetch(`${sources.assetsUrl}mel_filters.bin`).then((response) => response.arrayBuffer()),
 			fetchJson<TokenizerJson>(`${sources.assetsUrl}tokenizer.json`)
 		]);
 		await pruneModelCache(sources.modelUrl, manifest);
-		const download = createDownloader(sources.modelUrl, manifest, onProgress);
+		const download = createDownloader(sources, manifest, onProgress);
 		const melExtractor = new LogMelExtractor(new Float32Array(melFilters));
 		const tokenizer = new Tokenizer(tokenizerJson);
 		const gpu = 'gpu' in navigator ? await navigator.gpu.requestAdapter().catch(() => null) : null;
@@ -267,7 +269,7 @@ function createSession(
 
 /** Downloads model files, reporting the bytes of every file asked for so far as one progress. */
 function createDownloader(
-	modelUrl: string,
+	{ modelUrl, modelHeaders }: TranscriberSources,
 	manifest: ModelManifest,
 	onProgress: LoadProgress
 ): (files: string[]) => Promise<ModelBytes> {
@@ -290,7 +292,7 @@ function createDownloader(
 		report();
 		const contents = await Promise.all(
 			files.map((file) =>
-				fetchModelFile(modelUrl, file, manifest, (bytes) => {
+				fetchModelFile(modelUrl, modelHeaders, file, manifest, (bytes) => {
 					loaded.set(file, bytes);
 					report();
 				})
@@ -300,9 +302,9 @@ function createDownloader(
 	};
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
 	// The manifest is revalidated every time, so a republished model is picked up on the next start.
-	const response = await fetch(url, { cache: 'no-cache' });
+	const response = await fetch(url, { cache: 'no-cache', headers });
 
 	if (!response.ok) throw new Error(`${url}: the server answered ${response.status}`);
 

@@ -45,6 +45,7 @@ export function pickModelFiles(manifest: ModelManifest, gpu: GPUAdapter | null):
  */
 export async function fetchModelFile(
 	baseUrl: string,
+	headers: Record<string, string>,
 	file: string,
 	manifest: ModelManifest,
 	onProgress: FileProgress
@@ -66,7 +67,7 @@ export async function fetchModelFile(
 	}
 
 	// no-store: Cache Storage keeps the file, the HTTP cache would only hold a second copy of ~300 MB.
-	const response = await fetch(url, { cache: 'no-store' });
+	const response = await fetch(url, { cache: 'no-store', headers });
 
 	if (!response.ok || !response.body) throw new Error(`${file}: the server answered ${response.status}`);
 

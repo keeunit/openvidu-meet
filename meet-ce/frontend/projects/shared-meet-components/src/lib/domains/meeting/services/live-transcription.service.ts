@@ -2,6 +2,7 @@ import { inject, Service, signal } from '@angular/core';
 import type { ILogger } from '../../../shared/models/logger.model';
 import { AssetsService } from '../../../shared/services/assets.service';
 import { LoggerService } from '../../../shared/services/logger.service';
+import { TokenStorageService } from '../../../shared/services/token-storage.service';
 import type {
 	FromTranscriptionWorker,
 	LiveTranscriptionState,
@@ -11,8 +12,8 @@ import type {
 import { LocalAudioTrack, Room, RoomEvent, Track, TrackEvent } from '../openvidu-components';
 
 /**
- * Where the deployment serves the speech model (comeet: Caddy, from DATA_DIR/models, filled by
- * deploy/sync-asr-model.sh), on the origin of the Meet server rather than under its base path.
+ * Where the deployment serves the speech model (comeet: Caddy, from DATA_DIR/models, to signed-in users only), on the
+ * origin of the Meet server rather than under its base path.
  */
 const MODEL_PATH = '/meet-models/cohere-transcribe-2-nano-onnx-q4/';
 const CAPTURE_PROCESSOR = 'comeet-caption-capture';
@@ -77,6 +78,7 @@ const TRACK_EVENTS = [TrackEvent.TrackProcessorUpdate, TrackEvent.Restarted] as 
 export class LiveTranscriptionService {
 	private readonly log: ILogger = inject(LoggerService).get('LiveTranscriptionService');
 	private readonly assets = inject(AssetsService);
+	private readonly tokens = inject(TokenStorageService);
 
 	private readonly _state = signal<LiveTranscriptionState>({ phase: 'off' });
 	/** What the transcription is doing, for the subtitle generation status in the settings. */
@@ -153,7 +155,8 @@ export class LiveTranscriptionService {
 			sources: {
 				modelUrl: new URL(MODEL_PATH, this.absolute('/')).href,
 				assetsUrl: this.absolute('assets/transcription/'),
-				runtimeUrl: this.absolute('assets/onnxruntime-web/')
+				runtimeUrl: this.absolute('assets/onnxruntime-web/'),
+				modelHeaders: this.modelHeaders()
 			},
 			language: SUBTITLE_LANGUAGE,
 			audio: audio.port2,
@@ -245,6 +248,12 @@ export class LiveTranscriptionService {
 		this.room = this.onCaption = this.context = this.node = this.worker = undefined;
 		this.source = this.capturedTrack = undefined;
 		this._microphoneOn.set(false);
+	}
+
+	/** comeet serves the model only with the signed-in user's Meet access token. */
+	private modelHeaders(): Record<string, string> {
+		const token = this.tokens.getAccessToken();
+		return token ? { Authorization: `Bearer ${token}` } : {};
 	}
 
 	private absolute(path: string): string {
