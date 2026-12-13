@@ -1,5 +1,6 @@
 // comeet: the live captions worker. It runs Cohere Transcribe 2 Nano on the local microphone, off the page's thread:
 // the capture worklet posts the microphone's audio straight here, and only caption text goes back to the page.
+import { CaptionContext, speakerName } from './caption-context';
 import { CaptionStats } from './caption-stats';
 import { CohereTranscriber } from './cohere-transcriber';
 import type { FromTranscriptionWorker, ToTranscriptionWorker } from './live-transcription.model';
@@ -10,6 +11,7 @@ import { CPU_PROFILE, GPU_PROFILE, UtteranceSegmenter } from './utterance-segmen
 const STATS_EVERY_MS = 60_000;
 
 let segmenter: UtteranceSegmenter | undefined;
+const conversation = new CaptionContext();
 
 const post = (message: FromTranscriptionWorker) => postMessage(message);
 
@@ -19,15 +21,23 @@ addEventListener('message', ({ data }: MessageEvent<ToTranscriptionWorker>) => {
 		return;
 	}
 
-	void start(data.sources, data.language, data.audio, data.sampleRate);
+	if (data.type === 'heard') {
+		conversation.add(speakerName(data.speaker), data.text);
+		return;
+	}
+
+	void start(data);
 });
 
-async function start(
-	sources: Extract<ToTranscriptionWorker, { type: 'start' }>['sources'],
-	language: string,
-	audio: MessagePort,
-	sampleRate: number
-): Promise<void> {
+async function start({
+	sources,
+	language,
+	speaker,
+	audio,
+	sampleRate
+}: Extract<ToTranscriptionWorker, { type: 'start' }>): Promise<void> {
+	const me = speakerName(speaker);
+
 	try {
 		const transcriber = await CohereTranscriber.load(sources, language, (loadedBytes, totalBytes) =>
 			post({ type: 'progress', loadedBytes, totalBytes })
@@ -36,12 +46,16 @@ async function start(
 		segmenter = new UtteranceSegmenter(
 			async (pcm) => {
 				const started = performance.now();
-				const transcription = await transcriber.transcribe(pcm);
+				const transcription = await transcriber.transcribe(pcm, conversation.before(me));
 				stats.add(pcm.length / SAMPLE_RATE, transcription, performance.now() - started);
 				return transcription.text;
 			},
 			transcriber.device === 'webgpu' ? GPU_PROFILE : CPU_PROFILE,
-			(segment) => post({ type: 'text', segment }),
+			(segment) => {
+				if (segment.isFinal) conversation.add(me, segment.text);
+
+				post({ type: 'text', segment });
+			},
 			(error) => post({ type: 'error', message: errorMessage(error) })
 		);
 		post({ type: 'ready', device: transcriber.device, setup: transcriber.setup });

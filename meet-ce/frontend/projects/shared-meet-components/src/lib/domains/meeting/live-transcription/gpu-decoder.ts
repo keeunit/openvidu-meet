@@ -21,7 +21,7 @@ declare const GPUMapMode: Record<'READ', GPUFlagsConstant>;
 
 const WG = 256;
 const MAXT = 2048; // max keys per attention (decoder positions, or encoder frames of a 35 s chunk)
-const MAXPROMPT = 16;
+const MAXPROMPT = 256; // comeet: 16 upstream; the prompt carries the conversation before the utterance
 /** The decode's state on the GPU: the step's position, the prompt's length, whether the end token has come out, and
  * the end token. Only the argmax (the last dispatch of a step) writes it. */
 const STATE = `struct S { pos: u32, plen: u32, done: u32, eos: u32 }`;

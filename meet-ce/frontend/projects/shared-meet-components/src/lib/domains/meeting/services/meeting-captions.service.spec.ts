@@ -41,7 +41,7 @@ describe('MeetingCaptionsService', () => {
 	let handlers: Map<string, TextHandler>;
 	let roomListeners: Map<string, (participant: { identity: string }) => void>;
 	let sendText: jasmine.Spy;
-	let transcription: { start: jasmine.Spy; stop: jasmine.Spy };
+	let transcription: { start: jasmine.Spy; stop: jasmine.Spy; heard: jasmine.Spy };
 	let ownCaption: ((caption: OwnCaption) => void) | undefined;
 	let storedGeneration: boolean;
 	let setSubtitleGeneration: jasmine.Spy;
@@ -114,7 +114,8 @@ describe('MeetingCaptionsService', () => {
 		ownCaption = undefined;
 		transcription = {
 			start: jasmine.createSpy('start').and.callFake((_room, onCaption) => (ownCaption = onCaption)),
-			stop: jasmine.createSpy('stop')
+			stop: jasmine.createSpy('stop'),
+			heard: jasmine.createSpy('heard')
 		};
 		sendText = jasmine.createSpy('sendText').and.resolveTo();
 		storedGeneration = true;
@@ -220,6 +221,14 @@ describe('MeetingCaptionsService', () => {
 				}
 			]
 		]);
+	});
+
+	it("gives the model the others' finished utterances as context for the local microphone", async () => {
+		await service.enable();
+		await transcribe('Do we need', { final: false });
+		await transcribe('Do we need FilePond?');
+
+		expect(transcription.heard.calls.allArgs()).toEqual([['Bob', 'Do we need FilePond?']]);
 	});
 
 	it('sends the final text of an utterance after its interim text', async () => {
@@ -503,7 +512,9 @@ describe('MeetingCaptionsService', () => {
 
 				await transcribe('a long sentence.');
 
-				expect(transcriptLines()).toEqual([{ participantName: 'Bob', text: 'a long sentence.', isFinal: true }]);
+				expect(transcriptLines()).toEqual([
+					{ participantName: 'Bob', text: 'a long sentence.', isFinal: true }
+				]);
 			} finally {
 				jasmine.clock().uninstall();
 			}
@@ -740,7 +751,10 @@ describe('MeetingCaptionsService', () => {
 			expect(handlers.has('lk.transcription')).toBeTrue();
 			expect(transcription.start).toHaveBeenCalledOnceWith(room, jasmine.any(Function));
 			expect(captionsSignals()).toEqual([
-				[JSON.stringify({ reading: true, askWhoReads: true }), { topic: 'captions', destinationIdentities: undefined }]
+				[
+					JSON.stringify({ reading: true, askWhoReads: true }),
+					{ topic: 'captions', destinationIdentities: undefined }
+				]
 			]);
 		});
 
@@ -756,7 +770,10 @@ describe('MeetingCaptionsService', () => {
 			expect(handlers.has('lk.transcription')).toBeFalse();
 			expect(transcription.start).not.toHaveBeenCalled();
 			expect(captionsSignals()).toEqual([
-				[JSON.stringify({ reading: false, askWhoReads: true }), { topic: 'captions', destinationIdentities: undefined }]
+				[
+					JSON.stringify({ reading: false, askWhoReads: true }),
+					{ topic: 'captions', destinationIdentities: undefined }
+				]
 			]);
 		});
 	});

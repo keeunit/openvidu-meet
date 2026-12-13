@@ -419,6 +419,9 @@ export class MeetingCaptionsService {
 				return;
 			}
 
+			// comeet: what the others said is context for transcribing this participant's own microphone.
+			if (isFinal) this.transcriptionService.heard(participant.name || participant.identity, text);
+
 			this.showTranscription(participant, text, isFinal, trackId);
 		} catch (error) {
 			this.logger.e('Error reading transcription stream:', error);
@@ -460,7 +463,9 @@ export class MeetingCaptionsService {
 
 		if (interimEntryId) {
 			this._transcript.update((entries) =>
-				entries.map((entry) => (entry.id === interimEntryId ? { ...entry, text, isFinal, participantName } : entry))
+				entries.map((entry) =>
+					entry.id === interimEntryId ? { ...entry, text, isFinal, participantName } : entry
+				)
 			);
 		} else {
 			const entry: TranscriptEntry = {

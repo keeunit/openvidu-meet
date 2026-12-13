@@ -26,9 +26,18 @@ export type LiveTranscriptionState =
 export type ToTranscriptionWorker =
 	/**
 	 * Starts the model, transcribing `language`; the microphone's audio (at `sampleRate`) arrives on `audio` from the
-	 * capture worklet.
+	 * capture worklet. `speaker` is the display name of the participant whose microphone it is.
 	 */
-	| { type: 'start'; sources: TranscriberSources; language: string; audio: MessagePort; sampleRate: number }
+	| {
+			type: 'start';
+			sources: TranscriberSources;
+			language: string;
+			speaker: string;
+			audio: MessagePort;
+			sampleRate: number;
+	  }
+	/** Another participant finished saying `text`: the model reads it as context for what is said next. */
+	| { type: 'heard'; speaker: string; text: string }
 	/** The microphone was muted or switched: end the utterance being spoken now. */
 	| { type: 'flush' };
 
