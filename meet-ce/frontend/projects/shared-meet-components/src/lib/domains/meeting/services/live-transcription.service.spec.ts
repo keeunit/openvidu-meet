@@ -10,6 +10,7 @@ describe('LiveTranscriptionService', () => {
 	let service: LiveTranscriptionService;
 	let originalWorker: typeof Worker;
 	let startMessage: Promise<ToTranscriptionWorker>;
+	let messages: ToTranscriptionWorker[];
 
 	/** Stands in for the transcription worker and hands over the first message the page sends it. */
 	class FakeWorker {
@@ -18,6 +19,7 @@ describe('LiveTranscriptionService', () => {
 		onerror = null;
 
 		postMessage(message: ToTranscriptionWorker): void {
+			messages.push(message);
 			FakeWorker.receive(message);
 		}
 
@@ -27,12 +29,13 @@ describe('LiveTranscriptionService', () => {
 	const roomWithoutMicrophone = {
 		on: () => {},
 		off: () => {},
-		localParticipant: { getTrackPublication: () => undefined }
+		localParticipant: { name: 'Alice Example', identity: 'alice', getTrackPublication: () => undefined }
 	} as unknown as Room;
 
 	beforeEach(() => {
 		originalWorker = window.Worker;
 		window.Worker = FakeWorker as unknown as typeof Worker;
+		messages = [];
 		startMessage = new Promise((resolve) => (FakeWorker.receive = resolve));
 
 		TestBed.configureTestingModule({
@@ -54,5 +57,15 @@ describe('LiveTranscriptionService', () => {
 		service.start(roomWithoutMicrophone, () => {});
 
 		expect(await startMessage).toEqual(jasmine.objectContaining({ type: 'start', language: 'en' }));
+	});
+
+	it('tells the model whose microphone it hears and what the others said, as context', async () => {
+		service.start(roomWithoutMicrophone, () => {});
+
+		expect(await startMessage).toEqual(jasmine.objectContaining({ speaker: 'Alice Example' }));
+
+		service.heard('Bob', 'Do we need FilePond?');
+
+		expect(messages.at(-1)).toEqual({ type: 'heard', speaker: 'Bob', text: 'Do we need FilePond?' });
 	});
 });

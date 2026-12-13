@@ -17,6 +17,8 @@ import { Tokenizer, type TokenizerJson } from './tokenizer';
 const DECODER_START = 13764;
 const END_OF_TEXT = 3;
 const MAX_TOKENS = 512;
+/** A longer context than this is left out: the GPU decoder's prompt holds 256 tokens. */
+const MAX_CONTEXT_TOKENS = 200;
 /** Only for naming the cache outputs to keep on the GPU; the real layer count comes from cross_k. */
 const MAX_LAYERS = 32;
 const ORT_RUNTIME = 'ort-wasm-simd-threaded.asyncify';
@@ -69,8 +71,11 @@ export class CohereTranscriber {
 		private readonly tokenizer: Tokenizer,
 		private readonly encoder: ort.InferenceSession,
 		private readonly decoder: Decoder,
-		private readonly language: string
+		private readonly language: string,
+		private readonly readsContext: boolean
 	) {}
+
+	private encodedContext: { text: string; tokens: number[] } = { text: '', tokens: [] };
 
 	/** Where the model runs. */
 	get device(): TranscriptionDevice {
@@ -107,6 +112,7 @@ export class CohereTranscriber {
 		const download = createDownloader(sources, manifest, onProgress);
 		const melExtractor = new LogMelExtractor(new Float32Array(melFilters));
 		const tokenizer = new Tokenizer(tokenizerJson);
+		const readsContext = manifest.context === true;
 		const gpu = 'gpu' in navigator ? await navigator.gpu.requestAdapter().catch(() => null) : null;
 		const setup = (device: TranscriptionDevice, encoder: string, decoder: Decoder): TranscriberSetup => ({
 			device,
@@ -121,7 +127,7 @@ export class CohereTranscriber {
 			try {
 				const { encoder, encoderFile, decoder } = await loadOnGpu(manifest, gpu, download);
 				const ready = setup('webgpu', encoderFile, decoder);
-				return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language);
+				return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language, readsContext);
 			} catch (error) {
 				console.warn('Speech recognition could not start on WebGPU, using WebAssembly', error);
 			}
@@ -131,11 +137,14 @@ export class CohereTranscriber {
 		const encoder = await createSession('encoder.onnx', bytes, sessionOptions('wasm', []));
 		const decoder = await createSession('decoder.onnx', bytes, sessionOptions('wasm', []));
 		const ready = setup('wasm', 'encoder.onnx', decoder);
-		return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language);
+		return new CohereTranscriber(ready, melExtractor, tokenizer, encoder, decoder, language, readsContext);
 	}
 
-	/** The text spoken in a stretch of 16 kHz mono audio (at most ~35 s). */
-	async transcribe(audio: Float32Array): Promise<Transcription> {
+	/**
+	 * The text spoken in a stretch of 16 kHz mono audio (at most ~35 s). `context` is the conversation before it
+	 * (see CaptionContext), which only a model tuned for it is given.
+	 */
+	async transcribe(audio: Float32Array, context = ''): Promise<Transcription> {
 		const started = performance.now();
 		const { features, frames } = this.melExtractor.extract(audio);
 		const input = new ort.Tensor('float32', features, [1, frames, N_MELS]);
@@ -143,13 +152,14 @@ export class CohereTranscriber {
 		const encodedAt = performance.now();
 		const crossK = encoded['cross_k'];
 		const crossV = encoded['cross_v'];
+		const prompt = this.prompt(context);
 		let tokens: number[];
 
 		try {
 			tokens =
 				this.decoder instanceof GpuDecoder
-					? await this.decodeOnGpu(this.decoder, crossK, crossV)
-					: await this.decodeWithOrt(this.decoder, crossK, crossV);
+					? await this.decodeOnGpu(this.decoder, prompt, crossK, crossV)
+					: await this.decodeWithOrt(this.decoder, prompt, crossK, crossV);
 		} finally {
 			crossK.dispose();
 			crossV.dispose();
@@ -163,10 +173,11 @@ export class CohereTranscriber {
 		};
 	}
 
-	private prompt(): number[] {
+	private prompt(context: string): number[] {
 		return [
 			DECODER_START,
 			this.tokenizer.id('<|startofcontext|>'),
+			...this.contextTokens(context),
 			this.tokenizer.id('<|startoftranscript|>'),
 			this.tokenizer.id('<|pnc|>'),
 			this.tokenizer.id('<|clean|>'),
@@ -175,14 +186,32 @@ export class CohereTranscriber {
 		];
 	}
 
-	private decodeOnGpu(decoder: GpuDecoder, crossK: ort.Tensor, crossV: ort.Tensor): Promise<number[]> {
+	/** An utterance is transcribed many times as it grows, with the same context: it is encoded once. */
+	private contextTokens(context: string): number[] {
+		if (!this.readsContext) return [];
+
+		if (context !== this.encodedContext.text) {
+			const tokens = this.tokenizer.encode(context);
+			this.encodedContext = { text: context, tokens: tokens.length > MAX_CONTEXT_TOKENS ? [] : tokens };
+		}
+
+		return this.encodedContext.tokens;
+	}
+
+	private decodeOnGpu(
+		decoder: GpuDecoder,
+		prompt: number[],
+		crossK: ort.Tensor,
+		crossV: ort.Tensor
+	): Promise<number[]> {
 		decoder.setCross(crossK.gpuBuffer as GPUBuffer, crossV.gpuBuffer as GPUBuffer, crossK.dims[2]);
-		return decoder.decode(this.prompt(), { eos: END_OF_TEXT, maxLength: MAX_TOKENS });
+		return decoder.decode(prompt, { eos: END_OF_TEXT, maxLength: MAX_TOKENS });
 	}
 
 	/** Greedy decoding with the fused decoder.onnx: one run per token, per-layer KV caches fed back. */
 	private async decodeWithOrt(
 		decoder: ort.InferenceSession,
+		prompt: number[],
 		crossK: ort.Tensor,
 		crossV: ort.Tensor
 	): Promise<number[]> {
@@ -198,7 +227,6 @@ export class CohereTranscriber {
 			cache[`past_v_${layer}`] = empty();
 		}
 
-		const prompt = this.prompt();
 		let inputIds = prompt;
 		let pastLength = 0;
 		const tokens: number[] = [];

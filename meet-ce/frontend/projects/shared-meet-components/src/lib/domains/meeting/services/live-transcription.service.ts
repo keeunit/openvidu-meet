@@ -125,6 +125,11 @@ export class LiveTranscriptionService {
 		this.startCapture(this.context).catch((error) => this.fail(error));
 	}
 
+	/** Another participant finished saying `text`: context for transcribing what this one says next. */
+	heard(speaker: string, text: string): void {
+		this.worker?.postMessage({ type: 'heard', speaker, text } satisfies ToTranscriptionWorker);
+	}
+
 	/** Stops transcribing and frees the model (the downloaded files stay in Cache Storage for next time). */
 	stop(): void {
 		this.teardown();
@@ -162,6 +167,7 @@ export class LiveTranscriptionService {
 				modelHeaders: this.modelHeaders()
 			},
 			language: SUBTITLE_LANGUAGE,
+			speaker: this.room!.localParticipant.name || this.room!.localParticipant.identity,
 			audio: audio.port2,
 			sampleRate: context.sampleRate
 		};

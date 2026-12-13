@@ -7,6 +7,11 @@ export const MODEL_CACHE_NAME = 'comeet-transcription-models-v1';
 /** A model's manifest.json (written by earshot's scripts/manifest.py): its files with their sizes and hashes. */
 export interface ModelManifest {
 	files: Record<string, { sha256: string; size: number }>;
+	/**
+	 * Whether the model was tuned to read the conversation before an utterance in its prompt (asr-tune's ctx.py).
+	 * A model that was not answers nothing or repeats itself when given one.
+	 */
+	context?: boolean;
 }
 
 export type TranscriptionDevice = 'webgpu' | 'wasm';
