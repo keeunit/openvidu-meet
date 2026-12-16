@@ -6,6 +6,9 @@
 // are budgeted by time: after each one the next waits until they have used at most `partialDuty` of the time since,
 // so a long utterance or a slow device gets fewer interim updates instead of a backlog. Committed utterances always
 // go first.
+//
+// Every committed utterance is reported with when it was spoken, also when the model heard no words in it: comeet
+// builds the meeting's transcript from them and needs to know which stretches of the recording were listened to.
 import { SAMPLE_RATE } from './log-mel';
 
 /** How eagerly the segmenter transcribes, chosen by where the model runs. */
@@ -32,6 +35,9 @@ export interface SegmentText {
 	segmentId: string;
 	text: string;
 	isFinal: boolean;
+	/** Final text only: when the utterance's audio started and when its last speech ended (ms since the epoch). */
+	startedAt?: number;
+	endedAt?: number;
 }
 
 /** The model's side: the text of a stretch of 16 kHz audio. */
@@ -42,6 +48,8 @@ interface OpenUtterance {
 	frames: Float32Array[];
 	speechFrames: number;
 	silentFrames: number;
+	startedAt: number;
+	endedAt: number;
 	/** The utterance's length (samples) when it was last transcribed. */
 	lengthAtLastPartial: number;
 }
@@ -49,6 +57,8 @@ interface OpenUtterance {
 interface QueuedUtterance {
 	id: string;
 	audio: Float32Array;
+	startedAt: number;
+	endedAt: number;
 	/** The utterance continues a sentence that a forced split cut. */
 	continuing: boolean;
 	forced: boolean;
@@ -56,6 +66,8 @@ interface QueuedUtterance {
 
 /** 30 ms at 16 kHz. */
 const FRAME = 480;
+const FRAME_MS = 30;
+const MS_PER_SAMPLE = 1000 / SAMPLE_RATE;
 /** About 0.5 s kept from before the speech started. */
 const PREROLL_FRAMES = 17;
 const END_SILENCE_FRAMES = Math.round(1.0 / 0.03);
@@ -112,12 +124,14 @@ export class UtteranceSegmenter {
 		private readonly idPrefix = `${Date.now().toString(36)}-`
 	) {}
 
-	/** Feeds 16 kHz mono audio. */
-	ingest(pcm: Float32Array): void {
+	/** Feeds 16 kHz mono audio; `endsAt` is when its last sample was recorded (ms since the epoch). */
+	ingest(pcm: Float32Array, endsAt = Date.now()): void {
 		const data = concat([this.carry, pcm]);
 		let offset = 0;
 
-		for (; offset + FRAME <= data.length; offset += FRAME) this.frame(data.slice(offset, offset + FRAME));
+		for (; offset + FRAME <= data.length; offset += FRAME) {
+			this.frame(data.slice(offset, offset + FRAME), endsAt - (data.length - offset - FRAME) * MS_PER_SAMPLE);
+		}
 
 		this.carry = data.slice(offset);
 
@@ -135,7 +149,7 @@ export class UtteranceSegmenter {
 		void this.pump();
 	}
 
-	private frame(frame: Float32Array): void {
+	private frame(frame: Float32Array, endsAt: number): void {
 		const energy = rms(frame);
 		this.noise.push(energy);
 
@@ -151,6 +165,8 @@ export class UtteranceSegmenter {
 					frames: [...this.preroll, frame],
 					speechFrames: 1,
 					silentFrames: 0,
+					startedAt: endsAt - (this.preroll.length + 1) * FRAME_MS,
+					endedAt: endsAt,
 					lengthAtLastPartial: 0
 				};
 				this.preroll = [];
@@ -168,6 +184,7 @@ export class UtteranceSegmenter {
 		if (isSpeech) {
 			this.utterance.speechFrames++;
 			this.utterance.silentFrames = 0;
+			this.utterance.endedAt = endsAt;
 		} else if (++this.utterance.silentFrames >= END_SILENCE_FRAMES) {
 			this.endUtterance();
 		}
@@ -192,6 +209,8 @@ export class UtteranceSegmenter {
 			this.queue.push({
 				id: utterance.id,
 				audio: concat(utterance.frames),
+				startedAt: utterance.startedAt,
+				endedAt: utterance.endedAt,
 				continuing: this.continuing,
 				forced: false
 			});
@@ -215,13 +234,23 @@ export class UtteranceSegmenter {
 		}
 
 		split = Math.floor(split / FRAME) * FRAME;
-		this.queue.push({ id: utterance.id, audio: audio.slice(0, split), continuing: this.continuing, forced: true });
+		const splitAt = utterance.startedAt + split * MS_PER_SAMPLE;
+		this.queue.push({
+			id: utterance.id,
+			audio: audio.slice(0, split),
+			startedAt: utterance.startedAt,
+			endedAt: splitAt,
+			continuing: this.continuing,
+			forced: true
+		});
 		const rest = utterance.frames.slice(split / FRAME);
 		this.utterance = {
 			id: this.nextId(),
 			frames: rest,
 			speechFrames: rest.length,
 			silentFrames: 0,
+			startedAt: splitAt,
+			endedAt: Math.max(splitAt, utterance.endedAt),
 			lengthAtLastPartial: 0
 		};
 	}
@@ -280,14 +309,14 @@ export class UtteranceSegmenter {
 
 	private async commit(utterance: QueuedUtterance): Promise<void> {
 		const text = await this.transcribe(utterance.audio);
-
-		if (!text) return;
-
 		this.onText({
 			segmentId: utterance.id,
 			text: utterance.continuing ? decapitalize(text) : text,
-			isFinal: true
+			isFinal: true,
+			startedAt: utterance.startedAt,
+			endedAt: utterance.endedAt
 		});
-		this.continuing = utterance.forced && !endsSentence(text);
+
+		if (text) this.continuing = utterance.forced && !endsSentence(text);
 	}
 }

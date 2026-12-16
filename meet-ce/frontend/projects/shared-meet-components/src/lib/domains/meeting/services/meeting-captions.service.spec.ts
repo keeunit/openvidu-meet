@@ -181,7 +181,7 @@ describe('MeetingCaptionsService', () => {
 		expect(service.areCaptionsEnabledByUser()).toBeTrue();
 	});
 
-	it('stops transcribing, drops every caption and tells the others when turned off', async () => {
+	it('drops every caption and tells the others when turned off, and keeps transcribing for the transcript', async () => {
 		await service.enable();
 		await transcribe('hello');
 
@@ -189,7 +189,7 @@ describe('MeetingCaptionsService', () => {
 
 		expect(service.areCaptionsEnabledByUser()).toBeFalse();
 		expect(service.captions()).toEqual([]);
-		expect(transcription.stop).toHaveBeenCalled();
+		expect(transcription.stop).not.toHaveBeenCalled();
 		expect(room.unregisterTextStreamHandler).toHaveBeenCalledOnceWith('lk.transcription');
 		expect(sendText).toHaveBeenCalledWith(JSON.stringify({ reading: false }), {
 			topic: 'captions',
@@ -280,10 +280,10 @@ describe('MeetingCaptionsService', () => {
 			]);
 		});
 
-		it('downloads and transcribes nothing while nobody in the meeting shows subtitles', async () => {
+		it("transcribes for the meeting's transcript from the start, also while nobody shows subtitles", async () => {
 			await announce(BOB.identity, false, true);
 
-			expect(transcription.start).not.toHaveBeenCalled();
+			expect(transcription.start).toHaveBeenCalledOnceWith(room, jasmine.any(Function));
 		});
 
 		it('transcribes the local microphone for another participant who shows subtitles, without showing it locally', async () => {
@@ -299,33 +299,15 @@ describe('MeetingCaptionsService', () => {
 			]);
 		});
 
-		it('starts on joining a meeting where someone already shows subtitles, once they answer', async () => {
-			await announce(CAROL.identity, true);
-
-			expect(transcription.start).toHaveBeenCalledTimes(1);
-		});
-
-		it('keeps transcribing while anyone shows subtitles and stops when the last viewer hides them or leaves', async () => {
+		it('keeps transcribing when the last participant showing subtitles hides them or leaves', async () => {
 			await announce(BOB.identity, true);
 			await announce(CAROL.identity, true);
 
 			await announce(BOB.identity, false);
-			expect(transcription.stop).not.toHaveBeenCalled();
-
 			roomListeners.get(RoomEvent.ParticipantDisconnected)!(CAROL);
-			expect(transcription.stop).toHaveBeenCalledTimes(1);
-			expect(transcription.start).toHaveBeenCalledTimes(1);
-		});
 
-		it('keeps transcribing for the others after the local participant hides subtitles', async () => {
-			await service.enable();
-			await announce(BOB.identity, true);
-
-			await service.disable();
 			expect(transcription.stop).not.toHaveBeenCalled();
-
-			await announce(BOB.identity, false);
-			expect(transcription.stop).toHaveBeenCalledTimes(1);
+			expect(transcription.start).toHaveBeenCalledTimes(1);
 		});
 
 		it('transcribes nothing while subtitle generation is switched off, even when subtitles are shown', async () => {
@@ -334,7 +316,8 @@ describe('MeetingCaptionsService', () => {
 			await service.enable();
 			await announce(BOB.identity, true);
 
-			expect(transcription.start).not.toHaveBeenCalled();
+			expect(transcription.stop).toHaveBeenCalledTimes(1);
+			expect(transcription.start).toHaveBeenCalledTimes(1);
 			expect(setSubtitleGeneration).toHaveBeenCalledOnceWith(false);
 		});
 
@@ -352,6 +335,7 @@ describe('MeetingCaptionsService', () => {
 		it('keeps subtitle generation off when it was switched off before', async () => {
 			service.destroy();
 			storedGeneration = false;
+			transcription.start.calls.reset();
 			service = TestBed.runInInjectionContext(() => new MeetingCaptionsService());
 			service.initialize(room);
 
@@ -391,7 +375,10 @@ describe('MeetingCaptionsService', () => {
 		it('ignores announcements of participants the meeting does not know', async () => {
 			await announce('ghost', true);
 
-			expect(transcription.start).not.toHaveBeenCalled();
+			speak('hello', true);
+			await flushSends();
+
+			expect(captionSends()).toEqual([]);
 		});
 	});
 
@@ -557,7 +544,7 @@ describe('MeetingCaptionsService', () => {
 			]);
 		});
 
-		it('counts as showing subtitles, so the local microphone and the others are transcribed', async () => {
+		it('counts as showing subtitles, so the others send their captions', async () => {
 			await toggleTranscriptPanel();
 
 			expect(transcription.start).toHaveBeenCalledOnceWith(room, jasmine.any(Function));
@@ -587,7 +574,6 @@ describe('MeetingCaptionsService', () => {
 			await flushSends();
 
 			expect(room.unregisterTextStreamHandler).toHaveBeenCalledOnceWith('lk.transcription');
-			expect(transcription.stop).toHaveBeenCalledTimes(1);
 			expect(captionsSignals().at(-1)).toEqual([
 				JSON.stringify({ reading: false }),
 				{ topic: 'captions', destinationIdentities: undefined }

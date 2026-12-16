@@ -5,6 +5,7 @@ import { CaptionStats } from './caption-stats';
 import { CohereTranscriber } from './cohere-transcriber';
 import type { FromTranscriptionWorker, ToTranscriptionWorker } from './live-transcription.model';
 import { SAMPLE_RATE } from './log-mel';
+import { SampleClock } from './sample-clock';
 import { CPU_PROFILE, GPU_PROFILE, UtteranceSegmenter } from './utterance-segmenter';
 
 /** How often what transcribing cost is reported to the page (for comeet's caption performance page). */
@@ -12,12 +13,14 @@ const STATS_EVERY_MS = 60_000;
 
 let segmenter: UtteranceSegmenter | undefined;
 const conversation = new CaptionContext();
+const clock = new SampleClock();
 
 const post = (message: FromTranscriptionWorker) => postMessage(message);
 
 addEventListener('message', ({ data }: MessageEvent<ToTranscriptionWorker>) => {
 	if (data.type === 'flush') {
 		segmenter?.flush();
+		clock.reset();
 		return;
 	}
 
@@ -66,7 +69,11 @@ async function start({
 		}, STATS_EVERY_MS);
 		// Audio that arrived while the model was loading is dropped: nobody waits for captions of it.
 		const resample = createResampler(sampleRate);
-		audio.onmessage = ({ data: pcm }: MessageEvent<Float32Array>) => segmenter!.ingest(resample(pcm));
+
+		audio.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+			const pcm = resample(data);
+			segmenter!.ingest(pcm, clock.advance(pcm.length));
+		};
 	} catch (error) {
 		console.error('Live captions could not start', error);
 		post({ type: 'error', message: errorMessage(error) });
