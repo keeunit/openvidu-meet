@@ -4,6 +4,7 @@ import { AssetsService } from '../../../shared/services/assets.service';
 import { LoggerService } from '../../../shared/services/logger.service';
 import { TokenStorageService } from '../../../shared/services/token-storage.service';
 import { ComeetCaptionReport } from '../live-transcription/comeet-caption-report';
+import { ComeetCaptionUpload } from '../live-transcription/comeet-caption-upload';
 import type {
 	FromTranscriptionWorker,
 	LiveTranscriptionState,
@@ -72,7 +73,7 @@ const TRACK_EVENTS = [TrackEvent.TrackProcessorUpdate, TrackEvent.Restarted] as 
 
 /**
  * comeet: transcribes the local microphone in the browser (Cohere Transcribe 2 Nano in a Web Worker, on WebGPU or
- * else WebAssembly), for the live captions. It follows the microphone track LiveKit sends, after noise suppression,
+ * else WebAssembly), for the live captions and, sent to comeet, for the meeting's transcript. It follows the microphone track LiveKit sends, after noise suppression,
  * through mutes, device switches and processor changes. Nothing is downloaded until {@link start} is called.
  */
 @Service()
@@ -95,6 +96,7 @@ export class LiveTranscriptionService {
 	private node?: AudioWorkletNode;
 	private worker?: Worker;
 	private report?: ComeetCaptionReport;
+	private upload?: ComeetCaptionUpload;
 	private source?: MediaStreamAudioSourceNode;
 	private capturedTrack?: MediaStreamTrack;
 	private watchedTrack?: LocalAudioTrack;
@@ -119,6 +121,7 @@ export class LiveTranscriptionService {
 		this.room = room;
 		this.onCaption = onCaption;
 		this.report = new ComeetCaptionReport(room.name, () => this.tokens.getAccessToken());
+		this.upload = new ComeetCaptionUpload(room.name, () => this.tokens.getAccessToken());
 		this.context = new AudioContext();
 		void this.context.resume();
 		this._state.set({ phase: 'downloading', loadedBytes: 0, totalBytes: 0 });
@@ -200,7 +203,11 @@ export class LiveTranscriptionService {
 				this.report?.send(message.window);
 				break;
 			case 'text':
-				this.onCaption?.({ ...message.segment, trackId: this.trackId });
+				this.upload?.add(message.segment, this.trackId);
+
+				// An utterance without words is only reported to comeet.
+				if (message.segment.text) this.onCaption?.({ ...message.segment, trackId: this.trackId });
+
 				break;
 			case 'error':
 				this.fail(message.message);
@@ -259,7 +266,8 @@ export class LiveTranscriptionService {
 		void this.context?.close().catch(() => {});
 		this.worker?.terminate();
 		this.report?.stop();
-		this.room = this.onCaption = this.context = this.node = this.worker = this.report = undefined;
+		this.upload?.stop();
+		this.room = this.onCaption = this.context = this.node = this.worker = this.report = this.upload = undefined;
 		this.source = this.capturedTrack = undefined;
 		this._microphoneOn.set(false);
 	}

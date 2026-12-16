@@ -34,10 +34,9 @@ const TRANSCRIPTION_TOPIC = 'lk.transcription';
  * - Provides reactive signals for UI consumption
  *
  * comeet: there is no captions agent on the server. Each participant's browser transcribes its own microphone
- * ({@link LiveTranscriptionService}), but only while someone in the meeting shows subtitles (this participant, or
- * another one who announced it on the `captions` topic) and the participant has not switched subtitle generation off
- * in the settings: in a meeting where nobody needs subtitles, nobody downloads the model or spends GPU/CPU on it. The
- * text goes only to the participants showing subtitles, who see each caption on its speaker's video tile, or at the
+ * ({@link LiveTranscriptionService}) for the whole meeting, unless the participant switched subtitle generation off in
+ * the settings: what it hears is the meeting's transcript in comeet's archive. As subtitles, the text goes only to the
+ * participants showing them (this participant, or another one who announced it on the `captions` topic), who see each caption on its speaker's video tile, or at the
  * bottom of the meeting while that tile is too small to read it. A participant with the transcript panel open
  * receives the captions too, and the panel lists everything received during the meeting.
  */
@@ -176,8 +175,9 @@ export class MeetingCaptionsService {
 			this._areCaptionsEnabledByUser.set(true);
 			this.receiving = true;
 			room.registerTextStreamHandler(TRANSCRIPTION_TOPIC, this.handleTranscription.bind(this));
-			this.updateGeneration();
 		}
+
+		this.updateGeneration();
 
 		// Asked only now that the answers can be received: the others can't tell when this participant is listening.
 		void this.sendCaptionsSignal({ reading: showOnJoin, askWhoReads: true });
@@ -294,7 +294,7 @@ export class MeetingCaptionsService {
 
 	/**
 	 * comeet: receives the captions of the others exactly while this participant shows subtitles or has the transcript
-	 * panel open, and tells the others, who transcribe their microphone only while someone receives it.
+	 * panel open, and tells the others, who send their captions only to those who receive them.
 	 */
 	private async updateReceiving(): Promise<void> {
 		const wanted = !!this.room && (this._areCaptionsEnabledByUser() || this.isTranscriptPanelOpen());
@@ -306,13 +306,15 @@ export class MeetingCaptionsService {
 		if (wanted) this.room!.registerTextStreamHandler(TRANSCRIPTION_TOPIC, this.handleTranscription.bind(this));
 		else this.room!.unregisterTextStreamHandler(TRANSCRIPTION_TOPIC);
 
-		this.updateGeneration();
 		await this.sendCaptionsSignal({ reading: wanted });
 	}
 
-	/** comeet: transcribes the local microphone exactly while it is switched on and someone receives captions. */
+	/**
+	 * comeet: transcribes the local microphone during the meeting, unless subtitle generation is switched off or the
+	 * room has no captions (an end-to-end encrypted one, whose text must not leave the browsers either).
+	 */
 	private updateGeneration(): void {
-		const wanted = !!this.room && this._generationEnabled() && (this.receiving || this._viewers().size > 0);
+		const wanted = !!this.room && this.config.autoEnable && this._generationEnabled();
 
 		if (wanted === this.generating) return;
 
@@ -383,7 +385,6 @@ export class MeetingCaptionsService {
 
 			return updated;
 		});
-		this.updateGeneration();
 	};
 
 	private readonly onParticipantDisconnected = (participant: RemoteParticipant): void => {
@@ -392,7 +393,6 @@ export class MeetingCaptionsService {
 			updated.delete(participant.identity);
 			return updated;
 		});
-		this.updateGeneration();
 	};
 
 	/**

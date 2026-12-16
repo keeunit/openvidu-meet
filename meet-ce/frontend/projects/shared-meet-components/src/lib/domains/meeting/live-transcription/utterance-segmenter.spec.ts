@@ -35,15 +35,21 @@ describe('UtteranceSegmenter', () => {
 	let texts: SegmentText[];
 	let transcribed: Float32Array[];
 	let segmenter: UtteranceSegmenter;
+	let heard: (audio: Float32Array) => string;
+	/** When the audio fed so far ends: it is fed as if recorded from this moment on, without delay. */
+	const STARTED_AT = 1_000_000;
+	let fedSamples: number;
 
 	/** The model's stand-in: answers with the length of the audio it was given, in samples. */
 	const createSegmenter = (profile: SegmenterProfile) => {
 		texts = [];
 		transcribed = [];
+		fedSamples = 0;
+		heard = (audio) => String(audio.length);
 		segmenter = new UtteranceSegmenter(
 			async (audio) => {
 				transcribed.push(audio);
-				return String(audio.length);
+				return heard(audio);
 			},
 			profile,
 			(text) => texts.push(text),
@@ -54,7 +60,9 @@ describe('UtteranceSegmenter', () => {
 	/** Feeds audio in real-time-sized chunks, letting the transcriptions in between finish. */
 	const feed = async (audio: Float32Array) => {
 		for (let offset = 0; offset < audio.length; offset += CHUNK) {
-			segmenter.ingest(audio.slice(offset, offset + CHUNK));
+			const chunk = audio.slice(offset, offset + CHUNK);
+			fedSamples += chunk.length;
+			segmenter.ingest(chunk, STARTED_AT + (fedSamples * 1000) / SAMPLE_RATE);
 			await tick();
 		}
 	};
@@ -115,6 +123,47 @@ describe('UtteranceSegmenter', () => {
 
 		expect(onCpu).toBeGreaterThan(0);
 		expect(onCpu).toBeLessThan(onGpu / 2);
+	});
+
+	it('says when a committed utterance was spoken: from half a second before its speech to the end of its speech', async () => {
+		createSegmenter(GPU_PROFILE);
+
+		await feed(join(silence(2), speech(1.5), silence(1.2)));
+
+		const [{ startedAt, endedAt }] = finals();
+		expect(startedAt! - STARTED_AT).toBeGreaterThan(1400);
+		expect(startedAt! - STARTED_AT).toBeLessThan(1600);
+		// The last syllable ends 0.05 s before the 1.5 s are over.
+		expect(endedAt! - STARTED_AT).toBeGreaterThan(3380);
+		expect(endedAt! - STARTED_AT).toBeLessThan(3520);
+		expect(interims().every((text) => text.startedAt === undefined)).toBeTrue();
+	});
+
+	it('times the two parts of a split utterance back to back', async () => {
+		createSegmenter(CPU_PROFILE);
+
+		await feed(join(silence(1), speech(11), silence(1.2)));
+
+		const [first, second] = finals();
+		expect(second.startedAt).toBe(first.endedAt);
+		expect((first.endedAt! - first.startedAt!) / 1000).toBeCloseTo(Number(first.text) / SAMPLE_RATE, 1);
+	});
+
+	it('reports an utterance the model heard no words in, with an empty text', async () => {
+		createSegmenter(GPU_PROFILE);
+		heard = () => '';
+
+		await feed(join(silence(1), speech(1), silence(1.2)));
+
+		expect(texts).toEqual([
+			{
+				segmentId: jasmine.any(String),
+				text: '',
+				isFinal: true,
+				startedAt: jasmine.any(Number),
+				endedAt: jasmine.any(Number)
+			}
+		]);
 	});
 
 	it('commits the utterance being spoken when the microphone goes away', async () => {

@@ -13,3 +13,6 @@ Both come from [rjwittams/earshot](https://github.com/rjwittams/earshot) (`app/a
 `1fae56383b5d5eb9ac553cd78278004aaefd6445`), which exports them from the model's `tokenizer.json` and feature
 extractor with `scripts/export_assets.py`; comeet added `merges` to `tokenizer.json` from the same model file. Earshot and the model are licensed under the Apache License 2.0 (the
 license of this repository, see `LICENSE` at its root); Copyright the earshot authors and Cohere.
+
+comeet's worker transcribes speech without live captions with the same model and carries copies of both files
+(`src/comeet/asr_assets/` in keeunit/comeet): change them there too.

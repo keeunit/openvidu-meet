@@ -114,7 +114,7 @@ export class SettingsPanelComponent implements OnDestroy {
 
 		switch (state.phase) {
 			case 'off':
-				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_STANDBY' };
+				return { key: 'PANEL.SETTINGS.SUBTITLE_STATUS_PREPARING' };
 			case 'downloading':
 				return state.totalBytes > 0
 					? {
