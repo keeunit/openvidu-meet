@@ -237,6 +237,12 @@ export class MeetingCaptionsService {
 	}
 
 	/**
+	 * comeet: the element around the captions at the bottom of the meeting while it shows any, which the video
+	 * tiles keep their own captions clear of (see tile-caption-placement.ts).
+	 */
+	readonly captionBar = signal<HTMLElement | null>(null);
+
+	/**
 	 * comeet: a video tile shows the captions of the participant with this identity, so they are left out of the
 	 * captions at the bottom of the meeting. Call the returned function once the tile is gone.
 	 */

@@ -1,5 +1,5 @@
-<div class="captions-container">
-	<div class="captions-wrapper" [class.single-caption]="captions().length === 1">
+<div class="captions-container" #container>
+	<div class="captions-wrapper" data-caption-bar [class.single-caption]="captions().length === 1">
 		@for (caption of captions(); track caption.id) {
 			<div
 				[class]="getCaptionClasses(caption)"
@@ -21,7 +21,7 @@
 		}
 	</div>
 	@if (transcriptionStatus(); as status) {
-		<p class="transcription-status" role="status">
+		<p class="transcription-status" data-caption-bar role="status">
 			{{ status.key | translate: status.params }}
 		</p>
 	}

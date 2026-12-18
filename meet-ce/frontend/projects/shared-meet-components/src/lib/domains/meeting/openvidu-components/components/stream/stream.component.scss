@@ -82,7 +82,9 @@
 		bottom: 8px;
 		left: 50%;
 		transform: translateX(-50%);
-		transition: opacity 0.3s ease, transform 0.3s ease;
+		transition:
+			opacity 0.3s ease,
+			transform 0.3s ease;
 		padding: 2px 4px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 		button {
@@ -275,8 +277,10 @@
 		flex-direction: column;
 		justify-content: flex-end; // a long text overflows at the top, so its latest words stay in view
 		max-width: min(100%, 720px);
-		max-height: calc(3lh + 8px);
-		margin: 0 0 40px;
+		// --caption-lift, --caption-room: set on the layer while the captions at the bottom of the meeting would
+		// cover this one, which then ends above them (see tile-caption-placement.ts)
+		max-height: min(calc(3lh + 8px), var(--caption-room, 100vh));
+		margin: 0 0 calc(40px + var(--caption-lift, 0px));
 		padding: 4px 12px;
 		overflow: hidden;
 		border-radius: 12px;
@@ -298,8 +302,8 @@
 
 	@container (max-height: 200px) {
 		.tile-caption {
-			max-height: calc(2lh + 8px);
-			margin-bottom: 36px;
+			max-height: min(calc(2lh + 8px), var(--caption-room, 100vh));
+			margin-bottom: calc(36px + var(--caption-lift, 0px));
 		}
 	}
 
