@@ -1,8 +1,20 @@
-import { Component, computed, effect, ElementRef, input, signal, untracked, viewChildren } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	ElementRef,
+	inject,
+	input,
+	signal,
+	untracked,
+	viewChild,
+	viewChildren
+} from '@angular/core';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import type { TranslateParams } from '../../../../shared/services/i18n/translate.service';
 import type { LiveTranscriptionState } from '../../live-transcription/live-transcription.model';
 import { Caption } from '../../models/captions.model';
+import { MeetingCaptionsService } from '../../services/meeting-captions.service';
 
 /** comeet: a line under the captions while the transcription of the local microphone is starting. */
 interface TranscriptionStatusLine {
@@ -38,6 +50,21 @@ export class MeetingCaptionsComponent {
 		}
 
 		return state.phase === 'downloading' || state.phase === 'loading' ? { key: 'CAPTIONS.PREPARING' } : null;
+	});
+
+	private readonly captionsService = inject(MeetingCaptionsService);
+	private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
+
+	/** comeet: while anything is shown here, the video tiles keep their own captions clear of it. */
+	private readonly captionBarEffect = effect((onCleanup) => {
+		if (!this.captions().length && !this.transcriptionStatus()) return;
+
+		const element = this.container().nativeElement;
+
+		this.captionsService.captionBar.set(element);
+		onCleanup(() => {
+			if (this.captionsService.captionBar() === element) this.captionsService.captionBar.set(null);
+		});
 	});
 
 	// Track animation state for each caption

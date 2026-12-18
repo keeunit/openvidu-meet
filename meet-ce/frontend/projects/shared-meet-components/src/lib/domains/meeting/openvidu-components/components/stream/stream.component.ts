@@ -19,6 +19,7 @@ import { AudioWaveComponent } from '../audio-wave/audio-wave.component';
 import { ConnectionQualityIndicatorComponent } from '../connection-quality-indicator/connection-quality-indicator.component';
 import { ReactionComponent } from '../reaction/reaction.component';
 import { VideoElementComponent } from '../video-element/video-element.component';
+import { keepTileCaptionClear } from './tile-caption-placement';
 
 /**
  * comeet: a camera tile narrower or lower than this (px) leaves its participant's subtitles at the bottom of the
@@ -172,11 +173,40 @@ export class StreamComponent implements OnDestroy {
 	/** comeet: whether the tile is large enough to read a subtitle on, kept up to date by {@link tileSizeEffect}. */
 	private readonly fitsCaption = signal(false);
 
+	/**
+	 * comeet: the captions at the bottom of the meeting left this tile no room for its subtitle, which is shown
+	 * there with them until the participant's subtitles are gone.
+	 */
+	private readonly captionCrowdedOut = signal(false);
+
 	/** comeet: whose live subtitles this tile shows: its participant's, on a camera tile large enough to read them. */
 	private readonly captionSpeaker = computed(() => {
 		const stream = this.stream();
 
-		return stream?.isCameraStream && this.fitsCaption() ? stream.participant.identity : undefined;
+		return stream?.isCameraStream && this.fitsCaption() && !this.captionCrowdedOut()
+			? stream.participant.identity
+			: undefined;
+	});
+
+	private readonly captionCrowdedOutEffect = effect(() => {
+		const stream = this.stream();
+
+		if (!stream || !this.captionsService.tileCaptionBySpeaker().has(stream.participant.identity)) {
+			this.captionCrowdedOut.set(false);
+		}
+	});
+
+	/**
+	 * comeet: the captions at the bottom of the meeting lie over the tiles, so while there are any, this tile's
+	 * subtitle is kept clear of them: on every frame, since they grow with each word and tiles move and resize.
+	 */
+	private readonly captionClearanceEffect = effect((onCleanup) => {
+		const bar = this.captionsService.captionBar();
+		const tile = this.streamContainerQuery()?.nativeElement as HTMLElement | undefined;
+
+		if (!bar || !tile) return;
+
+		onCleanup(keepTileCaptionClear(tile, bar, () => this.captionCrowdedOut.set(true)));
 	});
 
 	/** comeet: the participant's latest subtitle, shown at the bottom of the tile. */
